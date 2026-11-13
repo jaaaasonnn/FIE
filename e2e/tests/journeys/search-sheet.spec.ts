@@ -127,6 +127,9 @@ test.describe('the search sheet', () => {
     await page.goto(`/search?q=${a}`)
     await expect(page.locator('[data-search-pill]:visible')).toHaveText(a)
     await expect(resultCount(page, 1)).toBeVisible()
+    // The search changes in place once the phone's bar has its code (AS8: fetched at a phone's width, its server copy's
+    // buttons disabled until then); a Search pressed before that loads the page whole, with the same results (AS33)
+    await expect(page.getByRole('button', { name: 'Filters', exact: true }).filter({ visible: true })).toBeEnabled()
     await mark(page)
     const sheet = await openSheet(page)
     await expect(sheet.getByRole('combobox', { name: 'Where' })).toHaveValue(a)
