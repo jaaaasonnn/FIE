@@ -4,12 +4,13 @@ import { envRate, rateInForce } from '@/lib/exchangeRateShared'
 import { HOST_NOT_SUSPENDED } from '@/lib/suspension'
 import { liveChecksInclude } from '@/lib/listingChecks'
 import { liveCheck, publicCheck, type PublicCheck } from '@/lib/listingCheckRules'
-import { CARDS_PER_ROW, MIN_CITY_ROWS, cardPrice, cityKey, pickCities, type CardPrice } from '@/lib/exploreRows'
+import { MIN_HOMES_PER_CITY, MIN_HOMES_PER_ROW, cardPrice, cityKey, planRows, type CardPrice, type IndexHome, type RowKey } from '@/lib/exploreRows'
 
-// What Explore shows on a phone (app shell, stage 2): rows of live homes per city, read with the home page.
-// The page is kept ready made and drawn again at most once a minute or after a change that could take a home
-// off it (lib/homePage.ts), so these reads run then, never once per visit: one read of every live home's city,
-// then one per row, at most five in all.
+// What Explore shows on a phone (app shell, stage 2; more rows in explore-rows): rows of live homes, read with the
+// home page. The page is kept ready made and drawn again at most once a minute or after a change that could take a
+// home off it (lib/homePage.ts), so these reads run then, never once per visit. Two reads, however many rows: every
+// live home's few row facts (lib/exploreRows.ts picks the rows and their homes from them), then the cards of the
+// homes picked. No read per row.
 
 /**
  * A live home: switched on, not on hold, its host not suspended, with a photo. A home on hold has isActive
@@ -34,7 +35,7 @@ export type ExploreCard = {
   check: PublicCheck | null
 }
 
-export type ExploreRow = { kind: 'city'; city: string; homes: ExploreCard[] } | { kind: 'more'; homes: ExploreCard[] }
+export type ExploreRow = RowKey & { homes: ExploreCard[] }
 
 export type Explore = {
   rows: ExploreRow[]
@@ -51,7 +52,10 @@ const CARD_SELECT = {
   rentalModes: true, priceNightly: true, priceMonthly: true, priceAnnual: true,
 } as const
 
-const ORDER = [{ isFeatured: 'desc' as const }, { avgRating: 'desc' as const }, { createdAt: 'desc' as const }]
+/** What decides which rows a home can be in, and their order (IndexHome) */
+const INDEX_SELECT = {
+  id: true, city: true, propertyType: true, rentalModes: true, createdAt: true, avgRating: true, reviewCount: true, isFeatured: true,
+} as const
 
 function parseList(value: string | null | undefined): string[] {
   try {
@@ -89,30 +93,36 @@ export function shownRate(): Promise<number | null> {
 }
 
 async function readExplore(now: Date): Promise<Omit<Explore, 'failed'>> {
+  const include = { checks: liveChecksInclude(now) }
+  // Read 1: every live home's row facts
   const [homes, rate] = await Promise.all([
-    db.listing.findMany({ where: LIVE_HOME, select: { city: true } }),
+    db.listing.findMany({ where: LIVE_HOME, select: { ...INDEX_SELECT, ...include } }),
     shownRate(),
   ])
-  const cities = pickCities(homes.map((h) => h.city))
-  const include = { checks: liveChecksInclude(now) }
-
-  const cityRows = await Promise.all(cities.map(async (c) => {
-    const found = await db.listing.findMany({
-      where: { ...LIVE_HOME, city: { in: c.variants } },
-      select: { ...CARD_SELECT, ...include }, orderBy: ORDER, take: CARDS_PER_ROW,
-    }) as Row[]
-    return { kind: 'city' as const, city: c.label, homes: found.map((l) => toCard(l, now)).filter((x): x is ExploreCard => !!x) }
+  const index: IndexHome[] = homes.map((h) => ({
+    id: h.id, city: h.city, propertyType: h.propertyType, rentalModes: parseList(h.rentalModes), createdAt: h.createdAt,
+    avgRating: h.avgRating, reviewCount: h.reviewCount, isFeatured: h.isFeatured, checked: liveCheck(h.checks, now) !== null,
   }))
-  const rows: ExploreRow[] = cityRows.filter((r) => r.homes.length > 0)
+  const plans = planRows(index, now)
 
-  if (rows.length < MIN_CITY_ROWS && homes.length > 0) {
-    const shown = rows.flatMap((r) => r.homes.map((h) => h.id))
-    const more = await db.listing.findMany({
-      where: { ...LIVE_HOME, ...(shown.length ? { id: { notIn: shown } } : {}) },
-      select: { ...CARD_SELECT, ...include }, orderBy: ORDER, take: CARDS_PER_ROW,
-    }) as Row[]
-    const cards = more.map((l) => toCard(l, now)).filter((x): x is ExploreCard => !!x)
-    if (cards.length > 0) rows.push({ kind: 'more', homes: cards })
+  // Read 2: the cards of the homes picked, all rows at once. Live again: a home switched off between the two reads
+  // is left out
+  const ids = [...new Set(plans.flatMap((p) => p.ids))]
+  const found = ids.length === 0 ? [] : await db.listing.findMany({
+    where: { ...LIVE_HOME, id: { in: ids } }, select: { ...CARD_SELECT, ...include },
+  }) as Row[]
+  const cards = new Map<string, ExploreCard>()
+  for (const l of found) {
+    const made = toCard(l, now)
+    if (made) cards.set(made.id, made)
+  }
+
+  const rows: ExploreRow[] = []
+  for (const { ids: rowIds, ...key } of plans) {
+    const rowHomes = rowIds.map((id) => cards.get(id)).filter((c): c is ExploreCard => !!c)
+    // Still enough homes for the row after any that left between the reads ("More homes" needs only one)
+    const least = key.kind === 'more' ? 1 : key.kind === 'city' ? MIN_HOMES_PER_CITY : MIN_HOMES_PER_ROW
+    if (rowHomes.length >= least) rows.push({ ...key, homes: rowHomes })
   }
 
   return { rows, rate, places: placesOf(homes) }

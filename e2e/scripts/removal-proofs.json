@@ -4633,5 +4633,181 @@
   "testFile": "e2e/tests/journeys/search-address.spec.ts",
   "test": "top rated: the best-rated home comes first even when it is older than the 50 newest",
   "e2e": true
+ },
+ {
+  "what": "explore-rows B: every row but \"More homes\" needs three homes",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": "    if (!found || found.homes.length < (slot.kind === 'city' ? MIN_HOMES_PER_CITY : MIN_HOMES_PER_ROW)) continue",
+    "replace": "    if (!found || found.homes.length < 1) continue"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "every row but \"More homes\" needs three homes"
+ },
+ {
+  "what": "explore-rows B: two reads however many rows (no read per row)",
+  "edits": [
+   {
+    "file": "src/lib/explore.ts",
+    "find": "  const found = ids.length === 0 ? [] : await db.listing.findMany({\n    where: { ...LIVE_HOME, id: { in: ids } }, select: { ...CARD_SELECT, ...include },\n  }) as Row[]",
+    "replace": "  const found = (await Promise.all(plans.map((p) => db.listing.findMany({\n    where: { ...LIVE_HOME, id: { in: p.ids } }, select: { ...CARD_SELECT, ...include },\n  })))).flat() as Row[]"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "reads the database twice however many rows there are (once with no live homes)"
+ },
+ {
+  "what": "explore-rows B: a row shows homes not already in a row above it first",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": "    const ids = [...fresh, ...again].slice(0, CARDS_PER_ROW).map((h) => h.id)",
+    "replace": "    const ids = [...found.homes, ...(fresh.length < 0 ? again : [])].slice(0, CARDS_PER_ROW).map((h) => h.id)"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "a row shows the homes not already in a row above it first, then the others (a home can be in two rows)"
+ },
+ {
+  "what": "explore-rows B: \"New on FieGH\" only once FieGH has twelve live homes",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": "        if (homes.length < NEW_MIN_LIVE) return null\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "needs three homes listed in the last 30 days and twelve live homes in all"
+ },
+ {
+  "what": "explore-rows B: \"New on FieGH\" has only homes from the last 30 days",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": "        return { plan: { kind: 'new' }, homes: homes.filter((h) => time(h.createdAt) >= since).sort(newest) }",
+    "replace": "        return { plan: { kind: 'new' }, homes: homes.filter((h) => time(h.createdAt) >= since - DAY_MS).sort(newest) }"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "has only homes from the last 30 days, the newest first"
+ },
+ {
+  "what": "explore-rows B: \"Top-rated homes\" needs three reviews",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": " && h.reviewCount >= TOP_MIN_REVIEWS).sort(bestRated)",
+    "replace": ").sort(bestRated)"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "an average of 4.5 or more from at least three reviews, the best first, then the most reviewed"
+ },
+ {
+  "what": "explore-rows B: only the eight known home types make a row (a host's own wording never becomes a title)",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": "  for (const h of homes) if (known.includes(h.propertyType)) counts.set",
+    "replace": "  for (const h of homes) if (known.length) counts.set"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "only the eight types the listing form offers, the most homes first, at most three"
+ },
+ {
+  "what": "explore-rows B: the cards are read live again (a home switched off between the reads is left out)",
+  "edits": [
+   {
+    "file": "src/lib/explore.ts",
+    "find": "    where: { ...LIVE_HOME, id: { in: ids } }, select: { ...CARD_SELECT, ...include },",
+    "replace": "    where: { id: { in: ids } }, select: { ...CARD_SELECT, ...include },"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "a home switched off between the two reads leaves its rows; a row left with too few homes goes"
+ },
+ {
+  "what": "explore-rows B: the first row is a city's (the tab placeholder is drawn in its shape)",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": "  { kind: 'city', n: 0 },\n  { kind: 'mode', mode: 'SHORT_STAY' },",
+    "replace": "  { kind: 'mode', mode: 'SHORT_STAY' },\n  { kind: 'city', n: 0 },"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "the first row is a city's whenever a city has three homes (the tab placeholder is drawn in its shape)"
+ },
+ {
+  "what": "explore-rows B: each row's \"See all\" goes to search with its filter",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": "    case 'type': return `/search?propertyType=${encodeURIComponent(row.type)}`",
+    "replace": "    case 'type': return `/search?propertyType=${row.type}`"
+   }
+  ],
+  "testFile": "src/lib/exploreRows.test.ts",
+  "test": "goes to search with the row's filter or order"
+ },
+ {
+  "what": "explore-rows B: titles in sentence case",
+  "edits": [
+   {
+    "file": "src/components/home/ExplorePhone.tsx",
+    "find": "      return plural[0].toUpperCase() + plural.slice(1)",
+    "replace": "      return plural.replace(/\\b\\w/g, (c) => c.toUpperCase())"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/explore-rows.spec.ts",
+  "test": "every row as written: a known title once, its \"See all\", three to eight homes (More at least one), at most twelve, a city first",
+  "e2e": true,
+  "project": "iphone"
+ },
+ {
+  "what": "explore-rows B: the heart is on every card, and one home's hearts move together",
+  "edits": [
+   {
+    "file": "src/components/home/ExplorePhone.tsx",
+    "find": "      <HeartButton listingId={home.id} title={home.title} className=\"explore-card-heart\" />\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/explore-rows.spec.ts",
+  "test": "a home in several rows: its heart in one row fills it in every row, and it stays saved",
+  "e2e": true,
+  "project": "android"
+ },
+ {
+  "what": "explore-rows B: the home page's document stays within its size (more cards per row)",
+  "edits": [
+   {
+    "file": "src/lib/exploreRows.ts",
+    "find": "export const CARDS_PER_ROW = 8",
+    "replace": "export const CARDS_PER_ROW = 16"
+   }
+  ],
+  "testFile": "e2e/tests/chaos/explore-full.spec.ts",
+  "test": "twelve rows of eight; the home page's document size; no shift, fits, accessible; nothing on a desktop",
+  "e2e": true,
+  "project": "chaos"
+ },
+ {
+  "what": "explore-rows B: a desktop fetches none of Explore's photos",
+  "edits": [
+   {
+    "file": "src/components/home/ExplorePhone.tsx",
+    "find": " loading=\"lazy\" fetchPriority={first ? 'high' : undefined} className=\"object-cover\" />",
+    "replace": " loading=\"eager\" fetchPriority={first ? 'high' : undefined} className=\"object-cover\" />"
+   }
+  ],
+  "testFile": "e2e/tests/chaos/explore-full.spec.ts",
+  "test": "twelve rows of eight; the home page's document size; no shift, fits, accessible; nothing on a desktop",
+  "e2e": true,
+  "project": "chaos"
  }
 ]

@@ -9,7 +9,8 @@ import type { Actor, World } from '../../lib/world'
 // App shell, stage 2: Explore, the home page on a phone (src/components/home/ExplorePhone.tsx). @core, so it
 // runs in every set-up and goes by the screen's width: on a phone, Explore with no header, rows of live homes
 // that leave when a home is switched off, put on hold or its host suspended, hearts that save; from 768 px up,
-// the page as it was, and no Explore. Which cities get a row is tested in src/lib/exploreRows.test.ts.
+// the page as it was, and no Explore. Which rows there are is tested in src/lib/exploreRows.test.ts; the rows
+// added in explore-rows in explore-rows.spec.ts and, filled to twelve, in tests/chaos/explore-full.spec.ts.
 // E2E_EXPLORE_SHOTS=1 saves pictures to e2e/.reports/explore.
 
 const SHOTS = path.join(__dirname, '..', '..', '.reports', 'explore')
@@ -64,7 +65,8 @@ test.describe('Explore on a phone', () => {
     const rows = page.locator('.explore-row')
     const count = await rows.count()
     expect(count).toBeGreaterThan(0)
-    expect(count).toBeLessThanOrEqual(5)
+    // At most twelve rows (explore-rows; five before)
+    expect(count).toBeLessThanOrEqual(12)
     for (let i = 0; i < count; i++) expect(await rows.nth(i).locator('.explore-card').count()).toBeLessThanOrEqual(8)
     // Every card the same size, whatever its title (a long one once widened its card and its photo)
     const sizes = await page.locator('.explore-card').evaluateAll((cards) => cards.map((c) => { const r = c.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}` }))
