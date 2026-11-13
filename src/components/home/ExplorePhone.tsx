@@ -4,7 +4,7 @@ import { preload } from 'react-dom'
 import { ClipboardCheck, Search, Star } from 'lucide-react'
 import { RENTAL_MODES } from '@/lib/rentalModes'
 import { CHECK_CHIP_LABEL } from '@/lib/listingCheckRules'
-import { aboutCedis, type CardPrice } from '@/lib/exploreRows'
+import { TYPE_TITLES, aboutCedis, seeAllHref, type CardPrice, type RowKey } from '@/lib/exploreRows'
 import { formatUsdCompact } from '@/lib/utils'
 import type { Explore, ExploreCard, ExploreRow } from '@/lib/explore'
 import { CheckedBadge } from '@/components/listing/CheckedBadge'
@@ -12,7 +12,7 @@ import { HeartButton } from '@/components/listing/HeartButton'
 import { SearchSheet } from '@/components/search/SearchSheet'
 import { ghanaToday } from '@/lib/stayDates'
 
-// Explore on a phone (app shell, stage 2). Drawn on the server into the kept home page (refreshed every 60 s and
+// Explore on a phone (app shell, stage 2; more rows in explore-rows). Drawn on the server into the kept home page (refreshed every 60 s and
 // after changes, lib/homePage.ts), and shown below 768 px only (globals.css .explore-phone); a desktop keeps the
 // page it had. Rows swipe with CSS alone; the hearts are the only browser code (HeartButton).
 
@@ -74,10 +74,31 @@ function Card({ home, rate, first }: { home: ExploreCard; rate: number | null; f
   )
 }
 
+/** A row's title, in sentence case */
+function rowTitle(row: RowKey): string {
+  switch (row.kind) {
+    case 'city': return `Homes in ${row.city}`
+    case 'mode': {
+      const plural = RENTAL_MODES.find((m) => m.value === row.mode)!.plural
+      return plural[0].toUpperCase() + plural.slice(1)
+    }
+    case 'new': return 'New on FieGH'
+    case 'checked': return CHECK_CHIP_LABEL
+    case 'top': return 'Top-rated homes'
+    case 'type': return TYPE_TITLES[row.type]
+    case 'more': return 'More homes on FieGH'
+  }
+}
+
+/** One key per row on the page: a row's kind and what it is of */
+function rowKey(row: RowKey): string {
+  return row.kind === 'city' ? `city:${row.city}` : row.kind === 'mode' ? `mode:${row.mode}` : row.kind === 'type' ? `type:${row.type}` : row.kind
+}
+
 function Row({ row, index, rate }: { row: ExploreRow; index: number; rate: number | null }) {
   const id = `explore-row-${index}`
-  const title = row.kind === 'city' ? `Homes in ${row.city}` : 'More homes on FieGH'
-  const all = row.kind === 'city' ? `/search?q=${encodeURIComponent(row.city)}` : '/search'
+  const title = rowTitle(row)
+  const all = seeAllHref(row)
   return (
     <section className="explore-row" aria-labelledby={id}>
       <div className="explore-row-head">
@@ -118,7 +139,7 @@ export function ExplorePhone({ explore }: { explore: Explore }) {
       </div>
 
       {rows.length > 0 ? (
-        rows.map((row, i) => <Row key={row.kind === 'city' ? row.city : 'more'} row={row} index={i} rate={rate} />)
+        rows.map((row, i) => <Row key={rowKey(row)} row={row} index={i} rate={rate} />)
       ) : failed ? (
         <div className="explore-empty">
           <p className="explore-empty-text">Homes could not be shown here just now.</p>
