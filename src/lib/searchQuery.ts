@@ -1,4 +1,5 @@
 import type { PublicCheck } from '@/lib/listingCheckRules'
+import { PROPERTY_TYPES } from '@/lib/utils'
 
 // The search page's query and what it does with the answer, in one place for the browser
 // (app/search/SearchClient.tsx) and for the server, which runs the first search with the page
@@ -60,8 +61,17 @@ export function dateQuery(f: DateFilters): Record<string, string> | null {
 
 // ── Filters ──────────────────────────────────────────────────────────────────
 /**
+ * The orders search offers (FilterPanel.tsx). Only top_rated is put in order by the server, over every home
+ * (GET /api/listings); the others are put in order here, over the page of results (shapeResults).
+ */
+export const SEARCH_SORTS = ['newest', 'price_asc', 'price_desc', 'top_rated', 'most_reviewed'] as const
+
+/** The value when it is one of the list, otherwise nothing */
+const oneOf = (value: string | null, list: readonly string[]) => (value && list.includes(value) ? value : '')
+
+/**
  * The filters a search starts with: the address's (from the home page's search box, Explore's chips and rows,
- * the search sheet), the rest empty.
+ * the search sheet), the rest empty. A home type or an order that search does not offer is left out.
  */
 export function startingFilters(get: (key: string) => string | null) {
   return {
@@ -75,11 +85,11 @@ export function startingFilters(get: (key: string) => string | null) {
     minPrice:     '',
     maxPrice:     '',
     bedrooms:     '',
-    propertyType: '',
+    propertyType: oneOf(get('propertyType'), PROPERTY_TYPES),
     hostIdChecked: false,
     checked:      get('checked') === 'true',
     superhost:    false,
-    sort:         'newest',
+    sort:         oneOf(get('sort'), SEARCH_SORTS) || 'newest',
     amenities:    [] as string[],
   }
 }
@@ -95,6 +105,7 @@ export function searchQuery(filters: SearchFilters): URLSearchParams {
   if (filters.hostIdChecked) q.set('hostIdChecked', 'true')
   if (filters.checked)      q.set('checked',      'true')
   if (filters.superhost)    q.set('superhost',    'true')
+  if (filters.sort === 'top_rated') q.set('sort', 'top_rated')
   if (dateQuery(filters)) for (const [k, v] of Object.entries(dateQuery(filters)!)) q.set(k, v)
   // The typed words are matched on the server, over every home (G2)
   if (filters.query.trim()) q.set('q', filters.query.trim())

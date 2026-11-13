@@ -15,6 +15,7 @@ import { liveChecksInclude, publicListing } from '@/lib/listingChecks'
 import { HOST_NOT_SUSPENDED } from '@/lib/suspension'
 import { MAX_SEARCH_TEXT } from '@/lib/searchDates'
 import { refreshHomePage } from '@/lib/homePage'
+import { SEARCH_SORTS } from '@/lib/searchQuery'
 
 export async function GET(req: Request) {
   try {
@@ -38,6 +39,12 @@ export async function GET(req: Request) {
     const featured = searchParams.get('featured') === 'true'
     const hostId = searchParams.get('hostId')
     const checkIn = searchParams.get('checkIn')
+    // One of the orders search offers. Only top_rated is put in order here, over every home; the others are put
+    // in order by the page over the results it was sent (lib/searchQuery.ts)
+    const sort = searchParams.get('sort')
+    if (sort !== null && !(SEARCH_SORTS as readonly string[]).includes(sort)) {
+      return NextResponse.json({ error: `sort must be one of ${SEARCH_SORTS.join(', ')}` }, { status: 400 })
+    }
     // A page of at most 50: nobody can ask for the whole table in one request
     const page = clampWhole(searchParams.get('page'), 1, 1, 10_000)
     const limit = clampWhole(searchParams.get('limit'), 20, 1, MAX_PAGE_SIZE)
@@ -107,7 +114,9 @@ export async function GET(req: Request) {
           },
           checks: liveChecksInclude(now),
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: sort === 'top_rated'
+          ? [{ avgRating: 'desc' }, { reviewCount: 'desc' }, { createdAt: 'desc' }]
+          : { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit
       }),

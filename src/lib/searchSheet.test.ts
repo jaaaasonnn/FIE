@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { startingFilters } from '@/lib/searchQuery'
+import { searchQuery, startingFilters } from '@/lib/searchQuery'
 import { fromSheet, searchSummary, sheetParams } from '@/lib/searchSheet'
 import { cardPriceFor, stayPrice } from '@/lib/exploreRows'
 
@@ -34,6 +34,18 @@ describe('the sheet and the search page', () => {
   it('the address\'s q and checked start the search', () => {
     expect(filters({ q: 'Accra', checked: 'true' })).toMatchObject({ query: 'Accra', checked: true })
     expect(filters({ checked: 'yes' }).checked).toBe(false)
+  })
+  // Explore's "See all" on a home-type row and on "Top-rated homes" (explore-rows, stage A)
+  it('the address\'s home type and order start the search, only those search offers', () => {
+    expect(filters({ propertyType: 'Entire compound', sort: 'top_rated' })).toMatchObject({ propertyType: 'Entire compound', sort: 'top_rated' })
+    expect(filters({ propertyType: 'Castle', sort: 'cheapest' })).toMatchObject({ propertyType: '', sort: 'newest' })
+    expect(filters({ propertyType: 'apartment' }).propertyType).toBe('')
+    expect(filters({}).sort).toBe('newest')
+  })
+  it('asks the server to put the homes in order only for top rated; the home type goes as it came', () => {
+    expect(searchQuery(filters({ sort: 'top_rated' })).get('sort')).toBe('top_rated')
+    for (const sort of ['newest', 'price_asc', 'price_desc', 'most_reviewed']) expect(searchQuery(filters({ sort })).has('sort'), sort).toBe(false)
+    expect(searchQuery(filters({ propertyType: 'Serviced apartment' })).get('propertyType')).toBe('Serviced apartment')
   })
 })
 

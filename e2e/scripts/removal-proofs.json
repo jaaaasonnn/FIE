@@ -4586,6 +4586,55 @@
   "test": "reads INITIAL_USD_TO_GHS only through envRate or rateInForce"
  },
  {
+  "what": "explore-rows A: the search page reads the home type from the address (a home-type row's \"See all\")",
+  "edits": [
+   {
+    "file": "src/lib/searchQuery.ts",
+    "find": "    propertyType: oneOf(get('propertyType'), PROPERTY_TYPES),",
+    "replace": "    propertyType: '',\n    _unused: PROPERTY_TYPES,"
+   }
+  ],
+  "testFile": "src/lib/searchSheet.test.ts",
+  "test": "the address's home type and order start the search, only those search offers"
+ },
+ {
+  "what": "explore-rows A: top rated is put in order by the server, over every home",
+  "edits": [
+   {
+    "file": "src/app/api/listings/route.ts",
+    "find": "        orderBy: sort === 'top_rated'\n          ? [{ avgRating: 'desc' }, { reviewCount: 'desc' }, { createdAt: 'desc' }]\n          : { createdAt: 'desc' },",
+    "replace": "        orderBy: { createdAt: 'desc' },"
+   }
+  ],
+  "testFile": "src/lib/listingSearch.test.ts",
+  "test": "is put in order by the server: rating, then the number of reviews, then the newest"
+ },
+ {
+  "what": "explore-rows A: an order search does not offer is refused (the allowed list)",
+  "edits": [
+   {
+    "file": "src/app/api/listings/route.ts",
+    "find": "    if (sort !== null && !(SEARCH_SORTS as readonly string[]).includes(sort)) {",
+    "replace": "    if (sort !== null && !(SEARCH_SORTS as readonly string[]).includes(sort) && false) {"
+   }
+  ],
+  "testFile": "src/lib/listingSearch.test.ts",
+  "test": "an order search does not offer is refused"
+ },
+ {
+  "what": "explore-rows A: the page asks the server for top rated (the browser alone sorted only the 50 newest)",
+  "edits": [
+   {
+    "file": "src/lib/searchQuery.ts",
+    "find": "  if (filters.sort === 'top_rated') q.set('sort', 'top_rated')\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/search-address.spec.ts",
+  "test": "top rated: the best-rated home comes first even when it is older than the 50 newest",
+  "e2e": true
+ },
+ {
   "n": 381,
   "what": "router.refresh() after signing in drops the pages Next kept from before (the bar's tabs, prefetched while signed out, answered with a move to /login)",
   "edits": [

@@ -11,6 +11,7 @@ vi.mock('@/lib/session', () => ({ getSessionUser: async () => (state.user ? { ..
 
 import { NOW, home, person, reset } from './security/harness'
 import { GET as search } from '@/app/api/listings/route'
+import { db } from '@/lib/db'
 
 const find = async (query: string) => {
   const res = await search(new Request(`http://localhost/api/listings?limit=50&${query}`))
@@ -52,5 +53,34 @@ describe('the search box', () => {
 
   it('the city filter is no longer case-sensitive', async () => {
     expect((await find('city=tamale')).ids).toEqual(['tamale'])
+  })
+})
+
+// Explore's "Top-rated homes" (explore-rows, stage A): the browser put the page's 50 newest homes in order, so a
+// top-rated home older than those was never first. The server puts every home in order now.
+describe('top rated', () => {
+  const orderAsked = async (query: string) => {
+    const spy = vi.spyOn(db.listing, 'findMany')
+    const res = await search(new Request(`http://localhost/api/listings?limit=50&${query}`))
+    const orderBy = (spy.mock.calls[0]?.[0] as { orderBy?: unknown } | undefined)?.orderBy
+    spy.mockRestore()
+    return { status: res.status, orderBy }
+  }
+
+  it('is put in order by the server: rating, then the number of reviews, then the newest', async () => {
+    expect((await orderAsked('sort=top_rated')).orderBy).toEqual([{ avgRating: 'desc' }, { reviewCount: 'desc' }, { createdAt: 'desc' }])
+  })
+
+  it('every other order, or none, is the newest first, as before', async () => {
+    for (const q of ['', 'sort=newest', 'sort=price_asc', 'sort=price_desc', 'sort=most_reviewed']) {
+      expect(await orderAsked(q), q).toEqual({ status: 200, orderBy: { createdAt: 'desc' } })
+    }
+  })
+
+  it('an order search does not offer is refused', async () => {
+    for (const q of ['sort=avgRating', 'sort=', 'sort=TOP_RATED', 'sort=top_rated%20']) {
+      const res = await search(new Request(`http://localhost/api/listings?${q}`))
+      expect(res.status, q).toBe(400)
+    }
   })
 })
