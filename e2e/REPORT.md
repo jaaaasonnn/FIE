@@ -1,5 +1,55 @@
 # End-to-end test report
 
+## explore-rows (2026-11-13, branch `explore-rows` from `main` at `4eb42a3`, not merged, not pushed)
+
+More rows on the phone's Explore, as the owner decided (`CLAUDE.md`, "Explore's rows"). Desktop unchanged.
+
+| Commit | What |
+|---|---|
+| `10530a8` stage A | Search reads `propertyType` (the eight types only) and `sort` (`SEARCH_SORTS` only) from its address; `GET /api/listings` refuses another `sort` (400) and orders `top_rated` on the server over every home. Proofs 363-366. |
+| `2b62a84` stage B | The rows (`planRows`, two database reads), titles and "See all", the tests, the 40 KB home-document guard, the tools. Proofs 367-380. |
+| `0841634` | Test only: the Explore-after-Back test takes the first row its home is in (a home is in several rows now; Playwright's strict locator found three strips in the iPhone and Android set-ups of the full set). |
+| `d13ef35` | Test only: the search-sheet "in place" test waits for the phone bar's code (AS33, cause proven). |
+
+### The full set
+
+`e2e/.reports/er-final/` (`done.txt` one line per step), each step from a clean stack (`down`, `.next` removed, `up --build`), under `caffeinate -dims` on mains power, `next dev` off, each suite in its own folder. The owner's `AGENTS.md` was stashed under its own name for the proofs only: SHA-256 the same before and after both times (`agents-*.txt`, `stash*.txt`).
+
+| Check | Result |
+|---|---|
+| Lint, type check | pass (0 errors, 38 warnings, none new) |
+| `npm run test:tz` | **1753 of 1753** in each of the six zones (1729 before) |
+| Proof runner's own test | 4 of 4 |
+| Money rules | clean before and after (`2b62a84`), and again on `d13ef35` |
+| Chromium, races at 50, run 1 (`2b62a84`) | **290 passed**, 51 skipped, 0 failed, **0 flaky** |
+| Chromium, races at 50, run 2, fresh stack (`2b62a84`) | **290 passed**, 51 skipped, 0 failed, **0 flaky** |
+| Contention, alone | 5 passed (realistic: 100 and 200 booked, 0 busy; stress: 98 of 100 booked, 2% busy, nothing booked twice) |
+| Chaos (with `explore-full`) | **19 passed** |
+| Other five set-ups, `2b62a84` | 478 passed, **2 failed**: the Explore-after-Back test (its locator, fixed in `0841634`) |
+| Other five set-ups, `0841634` | 478 passed, 0 failed, **2 flaky**: AS33 (proven, fixed in the test, `d13ef35`) and AS34 (not proven, not changed) |
+| Other five set-ups, `d13ef35`, fresh stack | **480 passed**, 175 skipped, 0 failed, **0 flaky** |
+| Removal proofs | **all 380 hold** (`2b62a84`); 301 and 306, whose tests changed, again on `d13ef35`: both hold |
+
+The Chromium, contention and chaos runs were on `2b62a84`; the two commits after it change only two phone-only tests, which those projects do not run. AS34 ("a pin for each on the map", iPhone, flaky once) was not reproduced in 140 runs; it is recorded, not explained, so the requirement of zero flaky was met by the final run of every suite but not by every run.
+
+### Desktop is unchanged
+
+- **Pixels** (`tests/layout/stage4-shots.spec.ts`, Chromium, iPhone and Android, the same font files as `main`): every page at every width is the same as `main` except Explore at phone widths (the new rows, on purpose). Desktop home at 1280 px identical. The Android search page at 320 px differed once and was byte for byte `main`'s when taken again (AS32). `e2e/.reports/stage4-shots/er-main/`, `er-branch/`, `er-branch2/`.
+- **Script, file by file against `main`** (`er-final/bundle-vs-main.txt`): no new file on any page. Every page +4 bytes in the chunk carrying the commit hash (AS21). Desktop search **649.204 -> 649.283 KB** (limit 650, 0.717 KB left): +77 bytes in the search page's own chunk, stage A reading the address. Phone home 253.152 -> 253.156 KB, phone search 214.700 -> 214.779 KB.
+
+### Explore, measured (390 px, `e2e/tools/explore-rows-shots.mjs`, no other live homes)
+
+| Homes | `main` | `explore-rows` |
+|---|---|---|
+| 7 (the beta) | 2 rows, 7 cards, 2.3 screens, document 19.8 KB gzipped | 5 rows (Accra, Short stays, Monthly lets, Apartments, More), 19 cards, 3.8 screens, 21.5 KB |
+| 40 | 4 rows, 27 cards, 3.3 screens, 25.6 KB | 12 rows, 86 cards, 7.3 screens, 37.1 KB |
+| 48 (12 full rows) | 4 rows, 32 cards, 3.3 screens, 26.3 KB (256.8 KB raw) | 12 rows of 8, 96 cards, 37.8 KB (594.7 KB raw) |
+
+- Database reads per redraw of the kept page: up to 6 before, 2 now whatever the number of rows.
+- Blocking time on load, CPU slowed 4x (`explore-rows-cpu.mjs`, median of 5): 37 ms with 7 homes, 28 ms with 48 (one long task either way).
+- Layout shift 0 on the full page scrolled to the end; phone fit at 320/360/390/430 px; axe 0; a desktop fetches none of Explore's photos (`tests/chaos/explore-full.spec.ts`).
+- Pictures: `e2e/.reports/explore-rows/branch-beta/`, `branch-forty/` (first screen and full page), `main-beta/`, `main-forty/` for comparison.
+
 ## polish-1 (2026-11-12, branch `polish-1` from `main` at `20d11e6`, not merged)
 
 Four small fixes, one commit each, each with tests and removal proofs (351-362), then the full set.
