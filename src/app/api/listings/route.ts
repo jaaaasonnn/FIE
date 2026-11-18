@@ -134,8 +134,6 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  console.log('[POST /api/listings] request received')
-
   try {
     // Only hosts can list. Guests become hosts through /become-a-host, which
     // explains what hosting involves first.
@@ -155,7 +153,6 @@ export async function POST(req: Request) {
 
     const filled = (v: unknown) => (typeof v === 'string' ? !!v.trim() : v !== null && v !== undefined)
     if (!filled(title) || !filled(region) || !filled(city) || !filled(propertyType) || !filled(bedrooms)) {
-      console.log('[POST /api/listings] rejected — missing required fields', { hostId })
       return NextResponse.json(
         { error: 'Missing required fields: title, property type, region, city, and bedrooms are required' },
         { status: 400 },
@@ -181,8 +178,6 @@ export async function POST(req: Request) {
 
     // Auto-flag listings with contact details in description
     const isFlagged = hasContactDetails(fields.description ?? '')
-
-    console.log('[POST /api/listings] creating listing for host', hostId)
 
     const listing = await db.listing.create({
       data: {
@@ -222,7 +217,6 @@ export async function POST(req: Request) {
       },
     })
 
-    console.log('[POST /api/listings] created', listing.id, isFlagged ? '(flagged inactive)' : '')
     if (isFlagged) notify('listing.auto_held', { listingId: listing.id })
     refreshHomePage()
     return NextResponse.json({ listing, flagged: isFlagged }, { status: 201 })
