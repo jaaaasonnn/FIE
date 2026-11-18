@@ -7,6 +7,7 @@ import {
 import { COMMISSION_PERCENT, GUEST_FEE_CHARGED, GUEST_FEE_PERCENT, HOST_KEEPS_PERCENT } from '@/lib/fees'
 import { PAYOUTS_NEED_ID } from '@/lib/hostId'
 import { BottomBar } from '@/components/layout/BottomBar'
+import { pageMeta, pageTitle } from '@/lib/seo'
 
 type Step = { icon: LucideIcon; title: string; desc: string }
 
@@ -68,6 +69,13 @@ function Steps({ id, heading, steps }: { id: string; heading: string; steps: Ste
     </section>
   )
 }
+
+// The page's own heading and opening line (lib/seo.ts)
+export const metadata = pageMeta({
+  title: pageTitle('How FieGH works'),
+  description: 'Whether you\'re renting or hosting, we\'ve made it simple, safe, and rooted in trust.',
+  path: '/how-it-works',
+})
 
 export default function HowItWorksPage() {
   return (

@@ -18,6 +18,9 @@ import { getExplore } from '@/lib/explore'
 // fresh (SU6, lib/homePage.ts).
 export const revalidate = 60
 
+// The home page's own address for search engines; its title, description and picture are the layout's (lib/seo.ts)
+export const metadata = { alternates: { canonical: '/' } }
+
 // next/image resizes the hero photos per device, so Unsplash is asked for one
 // generous source size and local files are used as they are.
 const HERO_SOURCE_WIDTH = 1600

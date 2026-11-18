@@ -1,9 +1,12 @@
 import { GET as session } from '@/app/api/auth/session/route'
 import { GET as listingGet } from '@/app/api/listings/[id]/route'
 import { GET as availabilityGet } from '@/app/api/listings/[id]/availability/route'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { db } from '@/lib/db'
 import { serverRead } from '@/lib/serverRead'
+import { listingVisible } from '@/lib/privacy'
+import { listingMeta } from '@/lib/seo'
 import type { AuthUser } from '@/context/AuthContext'
 import { ListingClient, type ListingInitial } from './ListingClient'
 
@@ -13,6 +16,27 @@ import { ListingClient, type ListingInitial } from './ListingClient'
 // is not shown to this person (switched off, on hold, host suspended) is left exactly as it was: 200, and the
 // browser asks for it, as its host, an admin or a guest who booked it may be signed in there.
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+// The page's title, description and link-preview tags (lib/seo.ts), from a read of its own that takes only what a
+// signed-out visitor may see. Any failure gives the site's own tags, never an error page.
+export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
+  const { id } = await params
+  try {
+    const listing = await db.listing.findUnique({
+      where: { id },
+      select: {
+        id: true, title: true, description: true, city: true, neighbourhood: true, photos: true,
+        isActive: true, moderationHold: true, hostId: true, host: { select: { suspendedAt: true } },
+      },
+    })
+    return listingMeta(listing, (l) => listingVisible(
+      { hostId: listing!.hostId, isActive: l.isActive, moderationHold: l.moderationHold, hostSuspended: !!l.host.suspendedAt },
+      null, false,
+    ))
+  } catch {
+    return {}
+  }
+}
 
 export default async function ListingPage({ params, searchParams }: Props) {
   const { id } = await params

@@ -11,6 +11,7 @@ import { SUPPORT_EMAIL } from '@/lib/contact'
 import { CHECK_FAQ } from '@/lib/listingCheckRules'
 import { PAYOUTS_NEED_ID, WHO_NEEDS_ID } from '@/lib/hostId'
 import { BottomBar } from '@/components/layout/BottomBar'
+import { pageMeta } from '@/lib/seo'
 
 // Built from the dispute rules in lib/disputes.ts
 const PROBLEM_ANSWER =
@@ -35,11 +36,12 @@ const REFUND_ANSWER =
   + ' The damage deposit is always refunded if you cancel before check-in. Refunds go back to the card or mobile money number you paid with and can take up to 10 working days.'
 
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'FAQ | FieGH',
   description:
     'How short stays, monthly lets and long-term leases work on FieGH, how payments are protected, and answers to common questions from guests and hosts.',
-}
+  path: '/faq',
+})
 
 // ── Three ways to rent (moved here from the homepage) ───────────────────────
 const RENTAL_DETAILS: Record<string, { length: string; desc: string }> = {

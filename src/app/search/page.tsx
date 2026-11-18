@@ -5,6 +5,11 @@ import { livePlaces, shownRate } from '@/lib/explore'
 import { ghanaToday } from '@/lib/stayDates'
 import { SearchSheet } from '@/components/search/SearchSheet'
 import { SearchClient, type SearchInitial } from './SearchClient'
+import { pageMeta, pageTitle } from '@/lib/seo'
+import { APP_DESCRIPTION } from '@/lib/appManifest'
+
+// "Search", as the search sheet's button says, and the site's description (lib/seo.ts)
+export const metadata = pageMeta({ title: pageTitle('Search'), description: APP_DESCRIPTION, path: '/search' })
 
 // The first search runs with the page (lib/serverRead.ts), so the first homes and their photos are in the
 // HTML. The same query the browser would send, for the address's filters (lib/searchQuery.ts). Without an

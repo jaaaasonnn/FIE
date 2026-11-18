@@ -9,6 +9,7 @@ import { ExchangeRateProvider } from '@/context/ExchangeRateContext'
 import { CHUNK_GUARD_SCRIPT } from '@/lib/chunkGuard'
 import { BAR_LOADER_SCRIPT } from '@/lib/bottomBar'
 import { APP_DESCRIPTION, APP_NAME } from '@/lib/appManifest'
+import { DEFAULT_OG_IMAGE, siteRobots, siteUrl } from '@/lib/seo'
 
 const manrope = Manrope({
   subsets: ['latin'],
@@ -25,15 +26,28 @@ const unbounded = Unbounded({
   variable: '--font-unbounded',
 })
 
+// Every page's tags start here (lib/seo.ts): links in them are made absolute on the site's address, and while
+// ALLOW_INDEXING is not exactly "true" every page is noindex. A page with its own Open Graph tags builds the whole
+// set with pageMeta, since Next replaces the layout's set rather than merging into it.
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: 'FieGH | Find your fie',
   description: APP_DESCRIPTION,
   keywords: 'FieGH, rental, Accra apartments, short stay, monthly rental, Kumasi, fie means home Twi, Ghanaian hospitality',
+  robots: siteRobots(),
   openGraph: {
     title: 'FieGH | Find your fie',
     description: 'Premium short stays, monthly lets, and long-term leases. Homes with Ghanaian roots.',
     type: 'website',
-    locale: 'en_GH'
+    locale: 'en_GH',
+    siteName: APP_NAME,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FieGH | Find your fie',
+    description: 'Premium short stays, monthly lets, and long-term leases. Homes with Ghanaian roots.',
+    images: [DEFAULT_OG_IMAGE.url],
   },
   // The installed app on an iPhone (stage 4): its name under the icon, and the status bar drawn above the page, not
   // over it ("default"), so nothing sits under the Dynamic Island. The manifest (src/lib/appManifest.ts) has the rest.

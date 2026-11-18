@@ -5,6 +5,8 @@ import { SUPPORT_EMAIL } from '@/lib/contact'
 import { CHECK_TERMS } from '@/lib/listingCheckRules'
 import { PAYOUTS_NEED_ID } from '@/lib/hostId'
 import { BottomBar } from '@/components/layout/BottomBar'
+import { pageMeta, pageTitle } from '@/lib/seo'
+import { APP_DESCRIPTION } from '@/lib/appManifest'
 
 // Built from the dispute rules in lib/disputes.ts
 const list = (reasons: Record<string, string>) => Object.values(reasons).map((r) => r.toLowerCase()).join('; ')
@@ -32,6 +34,9 @@ const CANCELLATION_TERMS =
   + 'If a host cancels a confirmed booking, the guest is refunded everything they paid. '
   + 'Refunds go back to the card or mobile money number used to pay and can take up to 10 working days to arrive. '
   + `From the check-in day onwards a booking cannot be cancelled online; contact support at ${SUPPORT_EMAIL}.`
+
+// The page's own heading, and the site's description (lib/seo.ts)
+export const metadata = pageMeta({ title: pageTitle('Terms of Service'), description: APP_DESCRIPTION, path: '/terms' })
 
 export default function TermsPage() {
   return (

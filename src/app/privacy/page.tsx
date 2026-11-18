@@ -1,5 +1,10 @@
 import { SUPPORT_EMAIL } from '@/lib/contact'
 import { BottomBar } from '@/components/layout/BottomBar'
+import { pageMeta, pageTitle } from '@/lib/seo'
+import { APP_DESCRIPTION } from '@/lib/appManifest'
+
+// The page's own heading, and the site's description (lib/seo.ts)
+export const metadata = pageMeta({ title: pageTitle('Privacy Policy'), description: APP_DESCRIPTION, path: '/privacy' })
 
 export default function PrivacyPage() {
   return (
