@@ -22,6 +22,14 @@ export const LIVE_HOME = {
   NOT: { photos: '[]' },
 } as const
 
+/** A home counted on the desktop home page's region tiles (/api/listings/region-counts): as search shows it,
+ *  switched on, not on hold, host not suspended (AS7). A photo is not needed to be counted. */
+export const REGION_COUNTED = {
+  isActive: true,
+  moderationHold: false,
+  host: { ...HOST_NOT_SUSPENDED },
+} as const
+
 export type ExploreCard = {
   id: string
   title: string
