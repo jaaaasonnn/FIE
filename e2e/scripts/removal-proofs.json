@@ -5278,5 +5278,184 @@
   "test": "the inbox on a phone and on a desktop (AS27) a name with one long word stays inside its row at 320 and 360 px, in both inboxes @core",
   "e2e": true,
   "project": "android"
+ },
+ {
+  "n": 429,
+  "what": "Every page is noindex while ALLOW_INDEXING is not \"true\" (the layout's robots tag)",
+  "edits": [
+   {
+    "file": "src/app/layout.tsx",
+    "find": "  robots: siteRobots(),\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/seo.spec.ts",
+  "test": "indexing is off by default: every public page is noindex and robots.txt shuts every crawler out @core",
+  "e2e": true
+ },
+ {
+  "n": 430,
+  "what": "robots.txt shuts every crawler out unless indexing is on",
+  "edits": [
+   {
+    "file": "src/lib/seo.ts",
+    "find": "  if (!indexingAllowed(env)) return { rules: { userAgent: '*', disallow: '/' } }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "src/lib/seo.test.ts",
+  "test": "off: robots.txt shuts every crawler out of everything, and names no sitemap"
+ },
+ {
+  "n": 431,
+  "what": "Only the exact word \"true\" turns indexing on",
+  "edits": [
+   {
+    "file": "src/lib/seo.ts",
+    "find": "  return env.ALLOW_INDEXING === 'true'\n",
+    "replace": "  return !!env.ALLOW_INDEXING && env.ALLOW_INDEXING !== 'false'\n"
+   }
+  ],
+  "testFile": "src/lib/seo.test.ts",
+  "test": "only the exact word switches it on"
+ },
+ {
+  "n": 432,
+  "what": "With indexing on, robots.txt still keeps crawlers out of the private paths and the API",
+  "edits": [
+   {
+    "file": "src/lib/seo.ts",
+    "find": "    rules: { userAgent: '*', allow: '/', disallow: [...PRIVATE_PATHS] },\n",
+    "replace": "    rules: { userAgent: '*', allow: '/', disallow: [] },\n"
+   }
+  ],
+  "testFile": "src/lib/seo.test.ts",
+  "test": "on: robots.txt lets crawlers in, keeps them out of every private path and the API, and names the sitemap"
+ },
+ {
+  "n": 433,
+  "what": "The sitemap lists only homes anyone may open (LIVE_HOME)",
+  "edits": [
+   {
+    "file": "src/app/sitemap.ts",
+    "find": "    .findMany({ where: LIVE_HOME, select:",
+    "replace": "    .findMany({ where: {}, select:"
+   }
+  ],
+  "testFile": "src/lib/seo.test.ts",
+  "test": "lists the main public pages and only homes anyone may open, on the site address"
+ },
+ {
+  "n": 434,
+  "what": "The sitemap drops any private address put in its list of pages",
+  "edits": [
+   {
+    "file": "src/lib/seo.ts",
+    "find": "  return [...pages, ...homes].filter((e) => !isPrivatePath(new URL(e.url).pathname))\n",
+    "replace": "  return [...pages, ...homes]\n"
+   },
+   {
+    "file": "src/lib/seo.ts",
+    "find": "export const SITEMAP_PAGES = ['/', '/search', '/how-it-works', '/faq', '/terms', '/privacy'] as const\n",
+    "replace": "export const SITEMAP_PAGES = ['/', '/search', '/how-it-works', '/faq', '/terms', '/privacy', '/account', '/admin'] as const\n"
+   }
+  ],
+  "testFile": "src/lib/seo.test.ts",
+  "test": "never holds a private page, an admin page or the API, whatever it is given"
+ },
+ {
+  "n": 435,
+  "what": "The sitemap lists the pages alone if the database cannot be read",
+  "edits": [
+   {
+    "file": "src/app/sitemap.ts",
+    "find": "    .catch(() => [])\n",
+    "replace": "\n"
+   }
+  ],
+  "testFile": "src/lib/seo.test.ts",
+  "test": "lists the pages alone if the database cannot be read"
+ },
+ {
+  "n": 436,
+  "what": "A listing the public cannot open gives nothing of itself away in its tags (listingMeta)",
+  "edits": [
+   {
+    "file": "src/lib/seo.ts",
+    "find": "  if (!isPublic(listing)) return { robots: NEVER_INDEX }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "src/lib/seo.test.ts",
+  "test": "a home the public cannot open (switched off, on hold, host suspended) gives nothing of itself away and is never indexed"
+ },
+ {
+  "n": 437,
+  "what": "The listing page asks listingMeta with the public's view of the home",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/page.tsx",
+    "find": "    return listingMeta(listing, (l) => listingVisible(\n",
+    "replace": "    return listingMeta(listing, (l) => true || listingVisible(\n"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/seo.spec.ts",
+  "test": "a listing: its own title, description, address and first photo for previews; a hidden one gives nothing away @core",
+  "e2e": true
+ },
+ {
+  "n": 438,
+  "what": "The listing page has its own title and preview tags (generateMetadata)",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/page.tsx",
+    "find": "export async function generateMetadata(",
+    "replace": "async function generateMetadataUnused("
+   }
+  ],
+  "testFile": "e2e/tests/journeys/seo.spec.ts",
+  "test": "a listing: its own title, description, address and first photo for previews; a hidden one gives nothing away @core",
+  "e2e": true
+ },
+ {
+  "n": 439,
+  "what": "A guest's profile is never named in its tags",
+  "edits": [
+   {
+    "file": "src/app/profile/[id]/layout.tsx",
+    "find": "    if (user && profileVisible({ id: user.id, role: user.role, suspended: !!user.suspendedAt }, null, false)) {\n",
+    "replace": "    if (user) {\n"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/seo.spec.ts",
+  "test": "a host's profile is titled with their name; a guest's never names them @core",
+  "e2e": true
+ },
+ {
+  "n": 440,
+  "what": "The default preview picture is on every page without one of its own",
+  "edits": [
+   {
+    "file": "src/app/layout.tsx",
+    "find": "    images: [DEFAULT_OG_IMAGE],\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/seo.spec.ts",
+  "test": "the default preview picture is served, 1200 x 630 @core",
+  "e2e": true
+ },
+ {
+  "n": 441,
+  "what": "AS7: the region tiles do not count a suspended host's homes or homes on hold",
+  "edits": [
+   {
+    "file": "src/app/api/listings/region-counts/route.ts",
+    "find": "      where: REGION_COUNTED,\n",
+    "replace": "      where: { isActive: true },\n"
+   }
+  ],
+  "testFile": "src/lib/seo.test.ts",
+  "test": "a suspended host's homes and homes on hold or switched off are not counted"
  }
 ]
