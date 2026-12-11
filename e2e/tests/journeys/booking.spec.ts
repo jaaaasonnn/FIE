@@ -24,8 +24,9 @@ test.describe('search', () => {
     test.skip(browserName === 'firefox', 'headless Firefox has no WebGL here, so the map does not draw: the map is not tested in Firefox')
     // (on a phone the map is not even loaded until the button is pressed: G5)
     const map = page.locator('canvas.maplibregl-canvas:visible')
-    const toggle = page.getByRole('button', { name: 'Map', exact: true })
-    if (await toggle.isVisible()) await toggle.click()
+    // Decided by the width, not by whether the button is drawn yet: isVisible() looks once and does not wait (AS44).
+    // The click waits for the button to be drawn and enabled (the server's copy is disabled until its code has come).
+    if ((page.viewportSize()?.width ?? 1280) < 768) await page.getByRole('button', { name: 'Map', exact: true }).click()
     await expect(map.first()).toBeVisible({ timeout: 20_000 })
     await expect.poll(async () => page.locator('.maplibregl-marker').count()).toBeGreaterThanOrEqual(1)
   })

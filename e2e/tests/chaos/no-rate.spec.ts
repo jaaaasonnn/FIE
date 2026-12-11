@@ -57,8 +57,13 @@ test.describe('no usable exchange rate', () => {
       await signIn(guest)
       for (const width of [390, 1280]) {
         await page.setViewportSize({ width, height: 900 })
-        // Explore and the desktop home page: drawn on the server, kept for a minute
-        await expect.poll(async () => { await page.goto('/'); return /GH₵|NaN/.test(await words(page)) }, { timeout: 90_000, intervals: [3000] }).toBe(false)
+        // Explore and the desktop home page: drawn on the server, kept for a minute. A kept copy drawn while the
+        // database had no live homes has no price at all, cedis or dollars, so wait for one with a dollar price on
+        // screen too (AS42)
+        await expect.poll(async () => {
+          await page.goto('/')
+          return !/GH₵|NaN/.test(await words(page)) && (await page.getByText(/\$\d/).filter({ visible: true }).count()) > 0
+        }, { timeout: 90_000, intervals: [3000] }).toBe(true)
         await dollarsOnly(page, `home at ${width}`)
         for (const url of ['/search', `/search?q=${encodeURIComponent(home.title.split(' ').pop()!)}`, `/listings/${home.id}`, `/checkout/${bookingId}`, '/dashboard/guest', '/dashboard/guest/payments', '/dashboard/guest/wishlist', `/bookings/${bookingId}`]) {
           await page.goto(url)

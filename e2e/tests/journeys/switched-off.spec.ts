@@ -35,13 +35,21 @@ test.describe('a home switched off while a guest still has an old page', () => {
     await signIn(guest)
     const card = page.locator(`a[href="/listings/${home.id}"]:visible`).first()
     await expect.poll(async () => { await page.goto('/'); return card.count() }, { timeout: 10_000 }).toBeGreaterThan(0)
+    // The router prefetches the card's page (with its title) once the card is in view: wait until that is done,
+    // while the home is still public, so the page it holds always has the home's own title (AS43)
+    const prefetch = page.waitForResponse((r) => r.url().includes(`/listings/${home.id}?_rsc`) && r.request().headers()['next-router-prefetch'] === '1', { timeout: 20_000 })
+    await page.goto('/')
+    await card.scrollIntoViewIfNeeded()
+    await (await prefetch).finished()
 
     // The host switches it off; the guest's home page is the old one, and they press its card
     expect((await host.call('DELETE', `/api/listings/${home.id}`)).status).toBe(200)
     await card.click()
     await expect(page).toHaveURL(new RegExp(`/listings/${home.id}$`))
     await expect(page.getByRole('heading', { name: 'Listing not found' })).toBeVisible()
+    // Nowhere on the page, nor in the tab's title, which Next's route announcer reads aloud (AS43)
     await expect(page.getByText(home.title)).toHaveCount(0)
+    await expect(page).toHaveTitle('Listing not found | FieGH')
     await expect(page.getByPlaceholder('Add date')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /^(Instant Book|Request to Book|Reserve)/ })).toHaveCount(0)
     await shot(page, 'stale-card')

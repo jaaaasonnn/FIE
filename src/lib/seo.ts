@@ -40,6 +40,11 @@ export const SITE_NAME = 'FieGH'
 /** "Page title | FieGH", the pattern the site's titles already use (FAQ, account). */
 export const pageTitle = (name: string) => `${name} | ${SITE_NAME}`
 
+/** The title of a listing page that draws "Listing not found": its tags for a listing that does not exist, and
+ *  the page's own <title> whenever it draws those words (ListingNotFound), so a title kept from a prefetch made
+ *  while the home was public never stays on it (AS43). */
+export const LISTING_NOT_FOUND_TITLE = pageTitle('Listing not found')
+
 type OgImage = { url: string; width?: number; height?: number; alt?: string }
 
 /**
@@ -117,7 +122,7 @@ export type ListingForMeta = {
  * ever indexed, so the tags never tell anyone about a home they could not open.
  */
 export function listingMeta(listing: ListingForMeta | null, isPublic: (l: ListingForMeta) => boolean): Metadata {
-  if (!listing) return { title: pageTitle('Listing not found'), robots: NEVER_INDEX }
+  if (!listing) return { title: LISTING_NOT_FOUND_TITLE, robots: NEVER_INDEX }
   if (!isPublic(listing)) return { robots: NEVER_INDEX }
   const place = [listing.neighbourhood, listing.city].filter(Boolean).join(', ')
   const photo = photoList(listing.photos)[0]

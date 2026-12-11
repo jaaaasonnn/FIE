@@ -5457,5 +5457,19 @@
   ],
   "testFile": "src/lib/seo.test.ts",
   "test": "a suspended host's homes and homes on hold or switched off are not counted"
+ },
+ {
+  "n": 442,
+  "what": "AS43: the listing page sets its own title when it draws \"Listing not found\", so a title kept from a prefetch made while the home was public never stays",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/ListingNotFound.tsx",
+    "find": "      <title>{LISTING_NOT_FOUND_TITLE}</title>\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/switched-off.spec.ts",
+  "test": "a stale card on the home page opens \"not available\", with nothing to book @core",
+  "e2e": true
  }
 ]
