@@ -3585,8 +3585,8 @@
   "edits": [
    {
     "file": "src/lib/explore.ts",
-    "find": "  host: { ...HOST_NOT_SUSPENDED },\n",
-    "replace": ""
+    "find": "  host: { ...HOST_NOT_SUSPENDED },\n  NOT: { photos: '[]' },\n",
+    "replace": "  NOT: { photos: '[]' },\n"
    }
   ],
   "testFile": "src/lib/exploreRows.test.ts",
