@@ -1,5 +1,52 @@
 # End-to-end test report
 
+## launch-polish: AS43 fixed, AS42 and AS44 fixed in their tests (2026-12-11, at `19fe755`, not merged)
+
+The owner chose the first option for AS43 (2026-12-11): the listing page sets its own title. AS42 and AS44: the tests
+wait properly; no app change. **Clean: 0 failed, 0 flaky.**
+
+| Item | Commit | What changed |
+|---|---|---|
+| AS43 | `98d1f52`, `19fe755` | Next's route announcer reads the title once, as the route is first drawn. For a home the server could not send, that is the "Loading listing…" screen, before "Listing not found", so both carry a `<title>`, which React puts ahead of the page's other titles as it draws them: the loading screen (drawn only when the server sent no listing) the site's own title, `FieGH`, and `ListingNotFound` "Listing not found \| FieGH" (`LISTING_NOT_FOUND_TITLE`, `lib/seo.ts`; already a missing listing's title). No new words. The first commit put the title on "not found" only: in its repeat (`repeat-as43`) the home's title was still read aloud in 9 of 20 runs (Firefox 5 of 5, WebKit 3, Android 1), read on the loading screen; the other 9 failures were the test's own wait (below). |
+| AS43 test | `98d1f52`, `19fe755` | `switched-off.spec.ts` waits for the router's prefetch of the card's page before the switch-off (watched from the new page's commit; finished, or cancelled once read, as Chromium's router does), so the stale title is always there to be replaced; brings the card into view without waiting for it to hold still (on desktop it can be a hero slide); checks the tab's title. |
+| AS42 | `98d1f52` | `chaos/no-rate.spec.ts`: the home page is reloaded until it holds no cedis *and* has a dollar price on screen. |
+| AS44 | `98d1f52` | `journeys/booking.spec.ts`: Map is pressed when the screen is under 768 px, and the click waits for the button, in place of `isVisible()`. |
+| Proofs | `98d1f52`, `19fe755` | 442 (the not-found title) and 443 (the loading screen's title), both on the AS43 test. |
+
+**AS43 repeat** (`e2e/.reports/as43/repeat-as43-d/`, no retries): Firefox, Chromium, WebKit and Android, 5 times each,
+**20 of 20 passed**. On the way: with the title on "not found" only, 9 of 20 had the home's title read aloud; with
+the loading screen's title too, Firefox and WebKit passed 10 of 10 while the test's wait for the prefetch still hung in
+Chromium and Android (`requestfinished` never comes for a prefetch Chromium's router cancels), fixed in the test before
+the 20 of 20. AS44's test 10 times each in the iPhone and Android set-ups: 20 of 20; AS42's 5 times: 5 of 5.
+
+**Pixels against `main`** (`3ede624`, built from clean first, then the branch at `19fe755`; Manrope files the same, md5):
+the 72 stage4-shots pictures are **identical, every pixel**. Each set-up ran on its own: run together, the three set-ups
+saw each other's test homes on search and Explore (12 homes on main's pictures, 4 on the branch's), which is test data,
+not the code. The listing's "not found" screen (`/listings/<an id no listing has>`, Chromium 320/390/430/1280, iPhone,
+Android; a script outside the suite): 6 of 6 identical in two retakes; the first branch take had the 1280 px block 1 px
+lower (the heading sits on a half pixel, 469.5), which the retakes did not repeat.
+
+**Figures** (at `19fe755`; `e2e/.reports/as43/bundle-json/`): no new shared browser script. The one shared file that
+carries the commit hash is 2 bytes larger (AS21); the listing page's own three files grow 114 bytes (the two titles).
+- **Desktop search: 649.600 KB** (0.400 KB of room under 650).
+- Desktop: home 244.748, listing 222.960 (+0.113), checkout 202.669, guest dashboard 220.953, host dashboard 216.191, admin 208.559.
+- Phone: home 253.548 (largest; 96.452 KB of room under 350), search 215.096, listing 231.760 (+0.114), checkout 211.469, guest dashboard 229.753, host dashboard 224.991, admin 217.358.
+
+**Full set** (`e2e/.reports/as43/`, `done.txt`, at `19fe755`, 2026-12-11, mains power, `caffeinate`; clean stack):
+
+| Suite | Result |
+|---|---|
+| Lint | 0 errors (38 warnings, as before) |
+| Type check | passes |
+| Unit tests, six time zones | 1,752 of 1,752 in each |
+| Proof runner test | passes |
+| Chromium (3 shards) | 316 passed, 46 skipped, 0 failed, 0 flaky |
+| Chaos | 18 passed, 0 flaky |
+| Firefox, WebKit, tablet, iPhone, Android (3 shards) | 568 passed, 182 skipped, 0 failed, 0 flaky |
+| Removal proofs | **425 of 425 hold** (1-362 and 381-443). The owner's AGENTS.md change stayed in its stash throughout. |
+
+Contention and the money rules were not run again (no booking or money code changed).
+
 ## launch-polish (2026-12-10/11, branch `launch-polish` from `main` at `3ede624`, not merged)
 
 Search engines and link previews, AS7, and a clean-up; one commit each, then removal proofs 429-441 and the full set.
