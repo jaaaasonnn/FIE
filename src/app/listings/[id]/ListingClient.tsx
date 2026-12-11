@@ -33,6 +33,7 @@ import { ShareButton, ReportButton } from '@/components/listing/ShareReport'
 import { ListingGallery } from '@/components/listing/ListingGallery'
 import { DIGITAL_ADDRESS_PUBLIC, checkExplanation, type PublicCheck } from '@/lib/listingCheckRules'
 import { formatDay } from '@/lib/dateText'
+import { SITE_NAME } from '@/lib/seo'
 
 // ── API types ────────────────────────────────────────────────────────────────
 type ApiListing = {
@@ -261,9 +262,13 @@ export function ListingClient({ initial = null }: { initial?: ListingInitial | n
   const lastCheckOutKey = checkInKey ? lastCheckOut(checkInKey, taken) : null
 
   // ── Loading screen ────────────────────────────────────────────────────
+  // Drawn only when the server sent no listing. It carries the site's own title: reached by a link the router
+  // prefetched while the home was public, the tab would otherwise keep the home's title, and Next's route
+  // announcer reads the title as this screen is drawn (AS43)
   if (listLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--color-bg)' }}>
+        <title>{SITE_NAME}</title>
         <div className="flex flex-col items-center gap-3">
           <Loader2 size={32} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
           <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Loading listing…</p>

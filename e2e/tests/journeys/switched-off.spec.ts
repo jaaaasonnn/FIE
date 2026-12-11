@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import type { Page } from '@playwright/test'
+import type { Page, Request } from '@playwright/test'
 import { test, expect } from '../../lib/test'
 import { db } from '../../lib/db'
 import { fakes } from '../../lib/fakes'
@@ -37,10 +37,20 @@ test.describe('a home switched off while a guest still has an old page', () => {
     await expect.poll(async () => { await page.goto('/'); return card.count() }, { timeout: 10_000 }).toBeGreaterThan(0)
     // The router prefetches the card's page (with its title) once the card is in view: wait until that is done,
     // while the home is still public, so the page it holds always has the home's own title (AS43)
-    const prefetch = page.waitForResponse((r) => r.url().includes(`/listings/${home.id}?_rsc`) && r.request().headers()['next-router-prefetch'] === '1', { timeout: 20_000 })
-    await page.goto('/')
-    await card.scrollIntoViewIfNeeded()
-    await (await prefetch).finished()
+    // Watched from the new page's commit, so nothing of the old page's counts. The prefetch that carries the head has
+    // no segment header; Chromium's router cancels it once it has read it, so a cancelled one counts as done too.
+    await page.goto('/', { waitUntil: 'commit' })
+    let prefetched = false
+    const done = (r: Request) => {
+      if (r.url().includes(`/listings/${home.id}?_rsc`) && r.headers()['next-router-prefetch'] === '1' && !r.headers()['next-router-segment-prefetch']) prefetched = true
+    }
+    page.on('requestfinished', done)
+    page.on('requestfailed', done)
+    // Brought into view without waiting for it to hold still: on desktop it can be a slide of the hero, which moves on
+    await card.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect.poll(() => prefetched, { message: 'the router prefetched the card\'s page', timeout: 20_000 }).toBe(true)
+    page.off('requestfinished', done)
+    page.off('requestfailed', done)
 
     // The host switches it off; the guest's home page is the old one, and they press its card
     expect((await host.call('DELETE', `/api/listings/${home.id}`)).status).toBe(200)
