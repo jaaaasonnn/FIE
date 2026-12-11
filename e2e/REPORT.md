@@ -1,5 +1,56 @@
 # End-to-end test report
 
+## launch-polish (2026-12-10/11, branch `launch-polish` from `main` at `3ede624`, not merged)
+
+Search engines and link previews, AS7, and a clean-up; one commit each, then removal proofs 429-441 and the full set.
+**Not clean: one test fails (AS43), waiting for the owner's decision.** Findings AS42-AS44.
+
+| Item | Commit | What changed |
+|---|---|---|
+| Page tags, robots.txt, sitemap | `27187d7` | `src/lib/seo.ts`. Every page is `noindex, nofollow` and `robots.txt` shuts every crawler out unless `ALLOW_INDEXING` is exactly `true`. On, robots.txt keeps crawlers out of the pages behind a sign-in and the API and names `sitemap.xml`. The sitemap lists the main public pages and every `LIVE_HOME`, read on every request (the pages alone if the database cannot be read). Titles and descriptions are each page's own visible words. A listing has its own title, description, Open Graph and Twitter tags and its first photo at 1200 px; one the public cannot open gives nothing of itself away and is never indexed. A host's profile is titled with their name, a guest's or admin's is "Profile" and never indexed. Default preview picture `public/og-image.png` (1200 x 630, `scripts/og-image.mjs`). `metadataBase` from `NEXTAUTH_URL`. No browser script added. |
+| AS7 | `f60df79` | The desktop home page's region tiles count homes as search shows them (`REGION_COUNTED`: switched on, not on hold, host not suspended). |
+| Clean-up | `a9545c9` | The five unused create-next-app SVGs in `public/` and the four `console.log` lines in `POST /api/listings` removed. |
+| Proofs | `891c701` | 429-441: the indexing switch, robots.txt, the sitemap, listing and profile tags, the preview picture, AS7. |
+| Proof 290 | `ebb97b7` | Its removed line, `host: { ...HOST_NOT_SUSPENDED },`, is now also in `REGION_COUNTED`, so the runner refused it ("text not found exactly once"). It names the line with `LIVE_HOME`'s next line; every proof's edit is found exactly once. |
+| Error page | not built | Deferred until after map-slim (owner, 2026-11-18): a route-level `error.tsx` is browser script on every page (+0.901 KB measured; desktop search would be 650.518 KB, over its cap). Draft A's wording is approved for it (CLAUDE.md). |
+
+### Pixels against `main` (stage4-shots: 12 pages at 320, 390, 430 and 1280 px, Chromium, iPhone and Android)
+
+`main` (`3ede624`) and the branch (`891c701`) each built from clean (`down`, `rm -rf .next`, `up --build`); Manrope files the
+same in both builds (md5). **72 of 72 pictures match**, every one within the allowed one colour level; the only one with
+any one-level pixels is `chromium-430-home.png`, 107 (edge noise; the same picture and count as at tester-fixes-1).
+
+### Figures (at `891c701`)
+
+No new browser script: every page the same to the byte as `main`'s figures at `d018254`.
+- **Desktop search: 649.598 KB** (0.402 KB of room under 650).
+- Desktop: home 244.746, listing 222.847, checkout 202.667, guest dashboard 220.951, host dashboard 216.189, admin 208.557.
+- Phone: home 253.546 (largest; 96.454 KB of room under 350), search 215.094, listing 231.646, checkout 211.467, guest dashboard 229.751, host dashboard 224.989, admin 217.356.
+
+### Full set (`e2e/.reports/lp-final/`, `done.txt`, at `891c701`, proofs from 290 on at `ebb97b7`, 2026-12-10/11, mains power, `caffeinate`)
+
+Each suite in its own folder. Steps longer than the session's 10-minute limit were split: Chromium into three shards
+per run, proofs into chunks by number. Contention's first half ran all 5 of its tests (Playwright shards by file).
+
+| Suite | Result |
+|---|---|
+| Lint | 0 errors (38 warnings, as before) |
+| Type check | passes |
+| Unit tests, six time zones | 1,752 of 1,752 in each |
+| Proof runner test | passes |
+| Money rules before / after | 2 passed / 2 passed |
+| Chromium 1 (clean stack; `E2E_ROUNDS=50`) | 316 passed, 46 skipped, 0 failed, 0 flaky |
+| Chromium 2 (clean stack again) | 316 passed, 46 skipped, 0 failed, 0 flaky |
+| Contention (alone) | 5 passed (realistic: 100 and 200 booked, 0 busy; stress: 3% and 39% busy, nothing booked twice) |
+| Chaos | 17 passed, **1 flaky** (AS42) |
+| Firefox, WebKit, tablet, iPhone, Android | 566 passed, 182 skipped, **1 failed** (AS43, Firefox), **1 flaky** (AS44, iPhone) |
+| Removal proofs | **423 of 423 hold** (1-362 and 381-441; 363-380 are explore-rows'). 290 first refused at `891c701`, held at `ebb97b7`. The owner's AGENTS.md change stayed in its stash throughout. |
+
+**AS43, the failure.** `journeys/switched-off.spec.ts` "a stale card on the home page": after the host switches the home
+off, the guest's press on the old card shows "Listing not found" as it should, but the tab's title is the home's own,
+from a prefetch made while it was public. Repeated 20 times (`probe-switched-off/`): 8 failed (Firefox 4 of 4, Chromium 2,
+WebKit 1, Android 1). New with this branch: on `main` every title is "FieGH". Not changed; options in FINDINGS.
+
 ## tester-fixes-2 (2026-11-17, branch `tester-fixes-2` from `main` at `66cb568`, not merged)
 
 Two items from the testers' report, each its own commits with tests and removal proofs, then the full set. Proofs are 399-428: the task said "from #387", but 381-398 are tester-fixes-1's and the runner refuses a number used twice. Findings AS37-AS41.

@@ -250,6 +250,7 @@ Schema changes are not run from a deploy: they are written as exact SQL, reviewe
 1. Set every variable from `.env.example` on Vercel (Production), with `NEXTAUTH_URL` the real https address.
 2. Point the Paystack webhook at `https://<domain>/api/webhooks/paystack` (test and live each have their own).
 3. Supabase on a paid plan: the free tier pauses after 7 days without use.
+4. Leave `ALLOW_INDEXING` unset until the site should be found: every page is then `noindex` and `robots.txt` shuts every crawler out. At launch set it to exactly `true` on the real domain and deploy again (pages drawn at build time keep the value the build had).
 
 ---
 
