@@ -468,7 +468,10 @@ describe('the removal', () => {
     expect(deletes).toEqual(['review', 'listingCheck', 'booking', 'listing', 'user'])
     expect(src.match(/deleteMany\(/g)).toHaveLength(5)
     const tx = src.slice(src.indexOf('db.$transaction('))
-    expect(tx.indexOf('findBlockers(tx)')).toBeLessThan(tx.indexOf('deleteMany'))
+    const recheck = tx.indexOf('if (again) throw new Blocked(again)')
+    expect(tx.indexOf('const again = blockerRefusal(await findBlockers(tx))')).toBeGreaterThan(-1)
+    expect(recheck).toBeGreaterThan(-1)
+    expect(recheck).toBeLessThan(tx.indexOf('deleteMany'))
   })
 
   it('removes only the seed photo paths', () => {
