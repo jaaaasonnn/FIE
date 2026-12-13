@@ -1,0 +1,379 @@
+[
+ {
+  "n": 444,
+  "what": "seed guard: the --i-mean-fiegh-preview flag is required",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "  if (!args.flag) return { refusal: REFUSALS.noFlag }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "refuses without --i-mean-fiegh-preview"
+ },
+ {
+  "n": 445,
+  "what": "seed guard: DATABASE_URL must name the --ref project",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "  if (dbRefs.length !== 1 || dbRefs[0] !== args.ref) return { refusal: REFUSALS.databaseRef }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "refuses a DATABASE_URL for another project"
+ },
+ {
+  "n": 446,
+  "what": "seed guard: DIRECT_URL, when set, must name the --ref project",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "    if (directRefs.length !== 1 || directRefs[0] !== args.ref) return { refusal: REFUSALS.directRef }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "refuses a DIRECT_URL for another project, and runs without one"
+ },
+ {
+  "n": 447,
+  "what": "seed guard: SUPABASE_URL must be the --ref project",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "  if (refInSupabaseUrl(env.SUPABASE_URL) !== args.ref) return { refusal: REFUSALS.supabaseRef }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "refuses a SUPABASE_URL for another project"
+ },
+ {
+  "n": 448,
+  "what": "seed guard: never the project in the repository .env (the live database)",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "  if (refsInEnvFile(envFileText).includes(args.ref)) return { refusal: REFUSALS.liveEnv }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "refuses the project named in the repository .env"
+ },
+ {
+  "n": 449,
+  "what": "seed guard: NEXTAUTH_URL must be exactly https://beta.fiegh.com",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "  if (env.NEXTAUTH_URL !== BETA_URL) return { refusal: REFUSALS.nextauthUrl }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "refuses any NEXTAUTH_URL but exactly the beta address"
+ },
+ {
+  "n": 450,
+  "what": "seed guard: the email base must be a plain Gmail address",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "    if (!emailBaseOk(args.emailBase)) return { refusal: REFUSALS.emailBase }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "refuses an email base that is not plain Gmail"
+ },
+ {
+  "n": 451,
+  "what": "seed guard: a seed address is the base plus a +seed- tag only",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "\\\\+seed-[a-z0-9]+",
+    "replace": "\\\\+[a-z0-9-]+"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "accepts only the base plus a seed tag as a seed address"
+ },
+ {
+  "n": 452,
+  "what": "a refusal never repeats a secret",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "  if (dbRefs.length !== 1 || dbRefs[0] !== args.ref) return { refusal: REFUSALS.databaseRef }\n",
+    "replace": "  if (dbRefs.length !== 1 || dbRefs[0] !== args.ref) return { refusal: REFUSALS.databaseRef + ' ' + env.DATABASE_URL }\n"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "never repeats a secret in a refusal"
+ },
+ {
+  "n": 453,
+  "what": "an error is reported by its kind and code, never its text",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "return `${kind}${code}`",
+    "replace": "return `${kind}${code} ${error.message}`"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "an error is reported by its kind and code only"
+ },
+ {
+  "n": 454,
+  "what": "every title ends with (Demo home)",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "in ${neighbourhood} (Demo home)`,",
+    "replace": "in ${neighbourhood}`,"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "titles end with (Demo home) and no text carries contact details"
+ },
+ {
+  "n": 455,
+  "what": "no contact details in the text",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "'This is a demo home for trying FieGH",
+    "replace": "'Message the host on WhatsApp. This is a demo home for trying FieGH"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "titles end with (Demo home) and no text carries contact details"
+ },
+ {
+  "n": 456,
+  "what": "every id starts with seed_",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "export const ID_PREFIX = 'seed_pv_'",
+    "replace": "export const ID_PREFIX = 'pv_'"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "gives every row an id starting with seed_, each one different"
+ },
+ {
+  "n": 457,
+  "what": "eight homes created on 1 Dec 2026",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "const fresh = [rest[1], rest[4]]",
+    "replace": "const fresh = [rest[1]]"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "has the planned counts"
+ },
+ {
+  "n": 458,
+  "what": "eight instant short stays and nothing else books instantly",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "instantBook: mode === 'SHORT_STAY' && i < c.instant,",
+    "replace": "instantBook: i < c.instant + 1,"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "has the planned counts"
+ },
+ {
+  "n": 459,
+  "what": "deposit 0 on every home",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "damageDeposit: 0,\n        createdAt:",
+    "replace": "damageDeposit: null,\n        createdAt:"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "every home is live and as a host could have made it"
+ },
+ {
+  "n": 460,
+  "what": "a check carries what markChecked would require (the note)",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "export const CHECK_NOTE = 'Demo home made by the beta seed (scripts/preview-seed.mjs). Nothing real was checked.'",
+    "replace": "export const CHECK_NOTE = 'Demo home.'"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "the eight checked homes have a check that stands"
+ },
+ {
+  "n": 461,
+  "what": "a check's expiry is the app's (12 months)",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "const month = checkedAt.getUTCMonth() + 12",
+    "replace": "const month = checkedAt.getUTCMonth() + 13"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "works out a check's expiry as the app does"
+ },
+ {
+  "n": 462,
+  "what": "the stored average is the app's average of the reviews",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "avgRating: isTop ? AVG_RATING : 0,",
+    "replace": "avgRating: isTop ? 4.8 : 0,"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "the top-rated homes are older homes with three completed paid past stays and three published reviews"
+ },
+ {
+  "n": 463,
+  "what": "every past stay has ended",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "{ checkIn: day('2026-11-20'), checkOut: day('2026-11-23') },",
+    "replace": "{ checkIn: day('2026-11-20'), checkOut: day('2026-12-20') },"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "the top-rated homes are older homes with three completed paid past stays and three published reviews"
+ },
+ {
+  "n": 464,
+  "what": "no payout fields on a seed account",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "role: p.role, emailVerifiedAt: p.createdAt,",
+    "replace": "role: p.role, payoutMethod: 'MOMO', emailVerifiedAt: p.createdAt,"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "has four hosts, one per city, and three guests, confirmed, with no phone or payout details"
+ },
+ {
+  "n": 465,
+  "what": "unseed: a booking that is not the seed one on a seed home stops it",
+  "edits": [
+   {
+    "file": "scripts/preview-unseed.mjs",
+    "find": "    db.booking.count({ where: { ...notSeed, OR: [seedListing, { guestId: seedId }, { hostId: seedId }] } }),\n",
+    "replace": "    Promise.resolve(0),\n"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "stops when a booking that is not the seed one points at a seed home"
+ },
+ {
+  "n": 466,
+  "what": "unseed: homes are deleted before accounts",
+  "edits": [
+   {
+    "file": "scripts/preview-unseed.mjs",
+    "find": "      await tx.listing.deleteMany({ where: { id: seedId } })\n      await tx.user.deleteMany({ where: { id: seedId } })\n",
+    "replace": "      await tx.user.deleteMany({ where: { id: seedId } })\n      await tx.listing.deleteMany({ where: { id: seedId } })\n"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "deletes in the planned order, only by the seed prefix, and checks again inside the transaction"
+ },
+ {
+  "n": 467,
+  "what": "unseed: the blockers are looked at again inside the transaction",
+  "edits": [
+   {
+    "file": "scripts/preview-unseed.mjs",
+    "find": "      const again = blockerRefusal(await findBlockers(tx))\n      if (again) throw new Blocked(again)\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "deletes in the planned order, only by the seed prefix, and checks again inside the transaction"
+ },
+ {
+  "n": 468,
+  "what": "the photo is flat #FAF7F2",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "<rect width=\"100%\" height=\"100%\" fill=\"${BACKGROUND}\"/>",
+    "replace": "<rect width=\"100%\" height=\"100%\" fill=\"#FFFFFF\"/>"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "draws one flat off-white JPEG per home, to a temporary folder"
+ },
+ {
+  "n": 469,
+  "what": "the seed never calls notify",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "    console.log(`Photos uploaded: ${uploaded}.`)\n",
+    "replace": "    console.log(`Photos uploaded: ${uploaded}.`)\n    notify('listing.checked', {})\n"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "never calls notify, a message provider or fetch, and never uses the old seed or its demo domain"
+ },
+ {
+  "n": 470,
+  "what": "the seed never prints the password",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "    console.log('Seed written:')\n",
+    "replace": "    console.log(`Seed written: ${password}`)\n"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "never prints the password or an environment value"
+ },
+ {
+  "n": 471,
+  "what": "a refusal exits with code 2",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "  process.exit(2)\n}",
+    "replace": "  process.exit(1)\n}"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "the seed refuses with exit code 2 and one fixed sentence"
+ },
+ {
+  "n": 472,
+  "what": "the dry run stops before reading anything",
+  "edits": [
+   {
+    "file": "scripts/preview-seed.mjs",
+    "find": "join(', ')}`)\n    return\n",
+    "replace": "join(', ')}`)\n"
+   }
+  ],
+  "testFile": "scripts/preview-seed.test.mjs",
+  "test": "the seed dry run checks every guard and reads nothing"
+ }
+]

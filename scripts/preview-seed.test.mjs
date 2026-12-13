@@ -430,7 +430,7 @@ describe('the scripts send nothing and touch nothing else', () => {
   it('never prints the password or an environment value', () => {
     for (const line of both.split('\n').filter((l) => /console\.|refuse\(/.test(l))) {
       expect(line).not.toMatch(/\b(password|passwordHash|config\.(databaseUrl|supabaseUrl|serviceKey|ref))\b/)
-      expect(line).not.toMatch(/process\.env|error\.message|\$\{e(rr|rror)?\}/)
+      expect(line).not.toMatch(/process\.env|\benv\[|error\.message|\$\{e(rr|rror)?\}/)
     }
   })
 })
