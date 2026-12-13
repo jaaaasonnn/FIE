@@ -1,5 +1,37 @@
 # End-to-end test report
 
+## explore-rows-2 (2026-12-12, branch `explore-rows-2`, the explore-rows commits on `main` at `2f2983f`, at `385a731`, not merged, not pushed)
+
+The same five commits as explore-rows (below), on today's `main`: stage A `4b916c1`, stage B `df444c3`, the two test fixes `ecbfcee` and `cd6fe38`, docs `385a731`. **Clean: 0 failed, 0 flaky** in the final run of every suite.
+
+### The full set
+
+`e2e/.reports/er2-final/` (`done.txt` one line per step), each suite from a clean stack, under `caffeinate` on mains power (`power.txt`), `next dev` off. The owner's `AGENTS.md` change was kept in its stash.
+
+| Check | Result |
+|---|---|
+| Lint, type check | pass (0 errors, 38 warnings, none new) |
+| `npm run test:tz` | **1,776 of 1,776** in each time zone |
+| Proof runner's own test | pass |
+| Money rules | clean before and after |
+| Chromium, run 1 (3 shards) | **319 passed**, 0 failed, 0 flaky. Shard 1's first try had 1 flaky: `page.goto: net::ERR_NETWORK_CHANGED` (the Mac's network changed under the test; not the app); the shard was run again from a fresh stack: 98 passed, 0 flaky (`chromium-1-s1-again`) |
+| Chromium, run 2, fresh stack | **319 passed**, 0 failed, 0 flaky |
+| Chaos (with `explore-full`) | **19 passed** |
+| Other five set-ups (3 shards) | **593 passed**, 0 failed, 0 flaky |
+| Removal proofs | **all 443 hold**. 411 held in the first pass; in the last four chunks (396-443) the stack's rebuild failed and 32 proofs did not run ("is the stack up?"); those 32 were run again on a fresh stack: all held (`proofs-rerun.log`) |
+
+Contention was not run again: no booking code changed since the explore-rows set (`er-final`, 5 passed).
+
+### Pixels against `main`
+
+`tests/layout/stage4-shots.spec.ts`, Chromium, iPhone and Android, `e2e/.reports/stage4-shots/er2-main/` and `er2-branch/`. Desktop is identical to `main` at 1280 px. Explore at phone widths differs, as expected (the new rows: the home page a different size at 320, 390 and 430 px). The Android search page at 320 px differed by the same 48,211 pixels as before (AS32, noise).
+
+### Script
+
+`er2-final/bundle-json/`. Desktop search **649.677 KB** (`main` 649.600; +77 bytes, stage A reading the address): **0.323 KB of room** under the 650 KB cap. The 0.400 KB of room recorded at launch-polish was a margin, not a cap; the cap still holds and the guard passes. Phone search 215.173 KB, phone home 253.550 KB.
+
+**Decision: map-slim is the next branch**, because desktop search is nearly full (desktop search-card hearts and the error page wait for it).
+
 ## launch-polish: AS43 fixed, AS42 and AS44 fixed in their tests (2026-12-11, at `19fe755`, not merged)
 
 The owner chose the first option for AS43 (2026-12-11): the listing page sets its own title. AS42 and AS44: the tests
