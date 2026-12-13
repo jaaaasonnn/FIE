@@ -5710,5 +5710,47 @@
   "testFile": "e2e/tests/journeys/switched-off.spec.ts",
   "test": "a stale card on the home page opens \"not available\", with nothing to book @core",
   "e2e": true
+ },
+ {
+  "n": 444,
+  "what": "AS45: on a phone the open conversation may be narrower than its header's name and listing title (they never wrap), so it is no wider than the screen",
+  "edits": [
+   {
+    "file": "src/components/messages/MessagesInbox.tsx",
+    "find": "            className={`flex-col flex-1 max-md:min-w-0 ${",
+    "replace": "            className={`flex-col flex-1 ${"
+   }
+  ],
+  "testFile": "e2e/tests/layout/messages-thread.spec.ts",
+  "test": "the guest's conversation at 320 to 430 px: nothing wider than the screen @core",
+  "e2e": true
+ },
+ {
+  "n": 445,
+  "what": "AS45: on a phone a long word or link breaks inside its message bubble",
+  "edits": [
+   {
+    "file": "src/components/messages/MessagesInbox.tsx",
+    "find": " leading-relaxed max-md:[overflow-wrap:anywhere] ${",
+    "replace": " leading-relaxed ${"
+   }
+  ],
+  "testFile": "e2e/tests/layout/messages-thread.spec.ts",
+  "test": "the guest's conversation at 320 to 430 px: nothing wider than the screen @core",
+  "e2e": true
+ },
+ {
+  "n": 446,
+  "what": "AS45: on a phone the message field may be narrower than its default width, so the send button stays on screen",
+  "edits": [
+   {
+    "file": "src/components/messages/MessagesInbox.tsx",
+    "find": "className=\"flex-1 max-md:min-w-0 px-4 py-2.5 rounded-xl",
+    "replace": "className=\"flex-1 px-4 py-2.5 rounded-xl"
+   }
+  ],
+  "testFile": "e2e/tests/layout/messages-thread.spec.ts",
+  "test": "the guest's conversation at 320 to 430 px: nothing wider than the screen @core",
+  "e2e": true
  }
 ]

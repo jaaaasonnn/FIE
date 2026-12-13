@@ -486,9 +486,10 @@ export function MessagesInbox({ userId, role, seed = null, nav }: Props) {
             </div>
           </div>
 
-          {/* Thread */}
+          {/* Thread. On a phone it may be narrower than its widest line (the header's name and listing title, cut with
+              an ellipsis, never wrap), or the whole conversation was wider than the screen (AS45) */}
           <div
-            className={`flex-col flex-1 ${
+            className={`flex-col flex-1 max-md:min-w-0 ${
               mobileThread ? 'flex' : 'hidden sm:flex'
             }`}
           >
@@ -543,10 +544,11 @@ export function MessagesInbox({ userId, role, seed = null, nav }: Props) {
                     </p>
                   )}
 
+                  {/* On a phone a long word or link breaks inside the bubble, so the bubble can be narrower than it (AS45) */}
                   {activeConv.messages.map((m) => (
                     <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
                       <div
-                        className={`max-w-xs lg:max-w-sm px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
+                        className={`max-w-xs lg:max-w-sm px-4 py-2.5 rounded-2xl text-sm leading-relaxed max-md:[overflow-wrap:anywhere] ${
                           m.mine ? 'rounded-br-md' : 'rounded-bl-md'
                         }`}
                         style={
@@ -575,13 +577,14 @@ export function MessagesInbox({ userId, role, seed = null, nav }: Props) {
                   </div>
                 )}
 
+                {/* On a phone the field may be narrower than its default width, so the send button stays on screen (AS45) */}
                 <form onSubmit={sendMessage} className="p-4 border-t border-stone-100 flex items-center gap-3 bg-white">
                   <input
                     aria-label="Message"
                     value={newMsg}
                     onChange={(e) => setNewMsg(e.target.value)}
                     placeholder={role === 'guest' ? 'Type a message...' : 'Type a message to your guest...'}
-                    className="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-amber-400"
+                    className="flex-1 max-md:min-w-0 px-4 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-amber-400"
                     disabled={sending}
                   />
                   <button
