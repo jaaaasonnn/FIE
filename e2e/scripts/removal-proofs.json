@@ -5741,7 +5741,7 @@
  },
  {
   "n": 446,
-  "what": "AS45: on a phone the message field may be narrower than its default width, so the send button stays on screen",
+  "what": "AS45: on a phone the message field may be narrower than its default width, so the send button stays on screen (WebKit keeps the field's default width without it; Chromium shrinks it anyway)",
   "edits": [
    {
     "file": "src/components/messages/MessagesInbox.tsx",
@@ -5751,6 +5751,7 @@
   ],
   "testFile": "e2e/tests/layout/messages-thread.spec.ts",
   "test": "the guest's conversation at 320 to 430 px: nothing wider than the screen @core",
-  "e2e": true
+  "e2e": true,
+  "project": "iphone"
  }
 ]
