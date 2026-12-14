@@ -1,5 +1,37 @@
 # End-to-end test report
 
+## messages-fix: AS45, an open conversation on a phone wider than the screen (2026-12-14, branch `messages-fix`, at `a1ca9b7`, not merged, not pushed)
+
+Fix `b8e3d47`; `a1ca9b7` points proof 446 at the iPhone set-up. **Clean: 0 failed, 0 flaky** in every suite.
+
+**The fix.** `MessagesInbox.tsx` gets three phone-only classes: `max-md:min-w-0` on the conversation column and on the message field, and `max-md:[overflow-wrap:anywhere]` on the bubbles. Cause and measurements: FINDINGS AS45. Both classes were already in the CSS, so the stylesheet keeps its file name and content (0 bytes added).
+
+**Reproduced first.** `tests/layout/messages-thread.spec.ts` (@core, Chromium, iPhone and Android; both inboxes at 320, 360, 390, 402 and 430 px) failed on a clean build of `main` (`3823a29`) in all 6 runs (`e2e/.reports/as45-main/`). After the fix it passed in all 6.
+
+### The full set
+
+`e2e/.reports/mf-final/` (`done.txt` one line per step), mains power, `caffeinate`, `next dev` off. Each suite ran on its own clean stack: `down`, `.next` removed, `up --build`. The launcher was left running in the background, and the run went on once 3200, 3201 and 3204 all answered (10-minute limit). A watchdog would have stopped any step with 90 minutes of silence; none came close. The first attempt's driver waited on `run.mjs up` as if it were a normal step. `up` stays running on purpose (it holds Postgres until `down`), so that attempt sat after its lint, type check, unit tests and runner test had passed. Those four were not run again, since the commit had not changed.
+
+| Check | Result |
+|---|---|
+| Lint, type check | pass (0 errors, 38 warnings, none new) |
+| `npm run test:tz` | **1,776 of 1,776** in each of the six time zones |
+| Proof runner's own test | pass |
+| Money rules | clean before and after |
+| Chromium (3 shards) | **321 passed**, 52 skipped, 0 failed, 0 flaky (319 before, plus the 2 AS45 tests) |
+| Chaos | **19 passed** |
+| Firefox, WebKit, tablet, iPhone, Android (3 shards) | **597 passed**, 208 skipped, 0 failed, 0 flaky (593 before, plus 4 AS45 runs) |
+| Contention | **5 passed** |
+| Removal proofs | **all 446 hold**. In the full pass 445 held. Proof 446 (the field's `min-w-0`) still passed in Chromium, where the field shrinks once the column can. Run in the iPhone and Android set-ups: WebKit fails without it, Android does not. So the class stays, and proof 446 now runs in the iPhone set-up (`a1ca9b7`); rerun, it holds. |
+
+### Pixels against `main`
+
+`tests/layout/messages-shots.spec.ts` (only with `E2E_MSG_SHOTS=<label>`, compared with `E2E_MSG_BASE=<label>`). `main` (`3823a29`) and the branch were each built from clean, with the same Manrope files (md5 of the set `76b69458…`). The 30 pictures cover desktop at 1280 and 768 px (the guest's inbox with a plain conversation and with a long word and long link, and the host's inbox), both inbox lists at 320, 390 and 430 px in Chromium, iPhone and Android, and a conversation that already fitted at 390 and 430 px. **All 30 are identical, every pixel** (not even one-level edge noise).
+
+### Script
+
+`mf-final/bundle-json/`, at `b8e3d47`. **Desktop search 649.676 KB** (`main` 649.677; the change is the commit-hash chunk, AS21). Desktop: home 244.749, listing 222.961, checkout 202.670, guest dashboard 220.954, host dashboard 216.192, admin 208.560. Phone: home 253.549 (the largest; 96.451 KB of room under 350), search 215.172, listing 231.761, checkout 211.470, guest dashboard 229.754, host dashboard 224.992, admin 217.359.
+
 ## explore-rows-2 (2026-12-12, branch `explore-rows-2`, the explore-rows commits on `main` at `2f2983f`, at `385a731`, not merged, not pushed)
 
 The same five commits as explore-rows (below), on today's `main`: stage A `4b916c1`, stage B `df444c3`, the two test fixes `ecbfcee` and `cd6fe38`, docs `385a731`. **Clean: 0 failed, 0 flaky** in the final run of every suite.
