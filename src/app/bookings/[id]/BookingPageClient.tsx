@@ -3,7 +3,7 @@
 import { Suspense, useState, useEffect } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { CheckCircle, Clock, Calendar, MapPin, MessageSquare, Download, Shield, SearchX, Phone } from 'lucide-react'
+import { CheckCircle, Clock, Calendar, MapPin, MessageSquare, Shield, SearchX, Phone } from 'lucide-react'
 import { PhotoLightbox } from '@/components/ui/PhotoLightbox'
 import { useExchangeRate } from '@/context/ExchangeRateContext'
 import { PriceBreakdown } from '@/components/booking/PriceBreakdown'
@@ -281,7 +281,9 @@ function BookingPageInner() {
             total={plan ? plan.dueNow : booking.totalPrice}
             plan={plan}
             ghsRate={ghsRate}
-            totalLabel={booking.paymentStatus === 'UNPAID' ? 'Total due now' : plan ? 'First payment' : 'Total paid'}
+            totalLabel={booking.paymentStatus !== 'UNPAID' ? (plan ? 'First payment' : 'Total paid')
+              // Ended before it was paid: nothing is due and nothing was charged
+              : booking.status === 'CANCELLED' || booking.status === 'DECLINED' ? 'Total, not charged' : 'Total due now'}
           />
           <div className="mt-4 text-sm">
             <div className="flex justify-between items-center pt-2 border-t border-stone-100">
@@ -358,17 +360,13 @@ function BookingPageInner() {
           </div>
         )}
 
-        {/* Actions */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Actions. No receipt button until receipts exist. */}
+        <div className="grid gap-3">
           <Link href="/dashboard/guest"
             className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold"
             style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-primary)' }}>
             <Calendar size={16} /> My Bookings
           </Link>
-          <button
-            className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border border-stone-200 text-[#4A4540] hover:bg-stone-50">
-            <Download size={16} /> Download Receipt
-          </button>
         </div>
       </div>
     </div>

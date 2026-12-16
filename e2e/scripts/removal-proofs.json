@@ -5753,5 +5753,340 @@
   "test": "the guest's conversation at 320 to 430 px: nothing wider than the screen @core",
   "e2e": true,
   "project": "iphone"
+ },
+ {
+  "n": 473,
+  "what": "beta-fixes 1: the host dashboard average is over the reviews, not every home (a home with none counted as 0)",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/HostDashboardClient.tsx",
+    "find": "  const avgRating = hostAvgRating(listings)\n",
+    "replace": "  const avgRating = listings.length ? listings.reduce((s, l) => s + (l.avgRating || 0), 0) / listings.length : null\n"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 1. the host dashboard averages the reviews themselves; a host with none sees \"New\"",
+  "e2e": true
+ },
+ {
+  "n": 474,
+  "what": "beta-fixes 1: hostAvgRating leaves homes with no reviews out",
+  "edits": [
+   {
+    "file": "src/lib/ratings.ts",
+    "find": "    if (n > 0 && l.avgRating != null && Number.isFinite(l.avgRating)) {",
+    "replace": "    if (l.avgRating != null && Number.isFinite(l.avgRating)) {"
+   }
+  ],
+  "testFile": "src/lib/ratings.test.ts",
+  "test": "hostAvgRating leaves homes with no reviews out of the average (they are not 0)"
+ },
+ {
+  "n": 475,
+  "what": "beta-fixes 1: a host dashboard home with no reviews says New, not 0.0",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/HostDashboardClient.tsx",
+    "find": "{ratingText(l.avgRating, l.reviewCount)}</span>",
+    "replace": "{l.avgRating?.toFixed(1) ?? '0.0'}</span>"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 1. the host dashboard averages the reviews themselves; a host with none sees \"New\"",
+  "e2e": true
+ },
+ {
+  "n": 476,
+  "what": "beta-fixes 2: a cancelled or declined booking earns the host nothing (the payout code never pays one)",
+  "edits": [
+   {
+    "file": "src/lib/hostEarningLine.ts",
+    "find": "  if (b.status === 'CANCELLED' || b.status === 'DECLINED') return { noPayout: true, text: NO_PAYOUT_LINE }\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "src/lib/hostEarningLine.test.ts",
+  "test": "hostEarningLine a cancelled booking, part refunded or not: no payout (the payout code never pays one)"
+ },
+ {
+  "n": 477,
+  "what": "beta-fixes 2: the host bookings page shows no payout on a cancelled booking",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/bookings/page.tsx",
+    "find": "              const earning   = hostEarningLine(b)\n",
+    "replace": "              const earning   = hostEarningLine({ ...b, status: 'CONFIRMED' })\n"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 2. a cancelled booking earns the host nothing and shows the refund; a part-refunded dispute earns its share",
+  "e2e": true
+ },
+ {
+  "n": 478,
+  "what": "beta-fixes 2: the host share is of the stay price less what of it was refunded",
+  "edits": [
+   {
+    "file": "src/lib/hostEarningLine.ts",
+    "find": "hostShare(b.subtotal, stayRefund)",
+    "replace": "hostShare(b.subtotal)"
+   }
+  ],
+  "testFile": "src/lib/hostEarningLine.test.ts",
+  "test": "hostEarningLine a dispute part refund: the share of what is left of the stay price"
+ },
+ {
+  "n": 479,
+  "what": "beta-fixes 2: the host bookings page shows the guest refund",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/bookings/page.tsx",
+    "find": "                        {refunded && (",
+    "replace": "                        {false && refunded && ("
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 2. a cancelled booking earns the host nothing and shows the refund; a part-refunded dispute earns its share",
+  "e2e": true
+ },
+ {
+  "n": 480,
+  "what": "beta-fixes 3: a part-refunded or refunded booking says Total paid, not Total due now",
+  "edits": [
+   {
+    "file": "src/app/dashboard/guest/GuestDashboardClient.tsx",
+    "find": "{b.paymentStatus === 'UNPAID' ? 'Total due now' : 'Total paid'}",
+    "replace": "{b.paymentStatus === 'PAID' ? 'Total paid' : 'Total due now'}"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 3. the guest sees what was paid and refunded on a cancelled booking, never \"Total due now\"",
+  "e2e": true
+ },
+ {
+  "n": 481,
+  "what": "beta-fixes 3: a booking that ended unpaid says Nothing was charged, with no total due",
+  "edits": [
+   {
+    "file": "src/app/dashboard/guest/GuestDashboardClient.tsx",
+    "find": "                        ) : unpaidEnded ? (",
+    "replace": "                        ) : false ? ("
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 3. the guest sees what was paid and refunded on a cancelled booking, never \"Total due now\"",
+  "e2e": true
+ },
+ {
+  "n": 482,
+  "what": "beta-fixes 3: the booking page labels an unpaid ended booking Total, not charged",
+  "edits": [
+   {
+    "file": "src/app/bookings/[id]/BookingPageClient.tsx",
+    "find": "              : booking.status === 'CANCELLED' || booking.status === 'DECLINED' ? 'Total, not charged' : 'Total due now'}",
+    "replace": "              : 'Total due now'}"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 3. the guest sees what was paid and refunded on a cancelled booking, never \"Total due now\"",
+  "e2e": true
+ },
+ {
+  "n": 483,
+  "what": "beta-fixes 4: a trust score of 0 is no score yet",
+  "edits": [
+   {
+    "file": "src/lib/ratings.ts",
+    "find": "  return typeof score === 'number' && score > 0\n",
+    "replace": "  return typeof score === 'number'\n"
+   }
+  ],
+  "testFile": "src/lib/ratings.test.ts",
+  "test": "hasTrustScore is false for a score that does not exist yet: none, or the starting 0"
+ },
+ {
+  "n": 484,
+  "what": "beta-fixes 4: the listing page hides a host trust score of 0",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/ListingClient.tsx",
+    "find": "{hasTrustScore(listing.host.trustScore) && <span>Trust score",
+    "replace": "{<span>Trust score"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 4. a trust score of 0 is not shown anywhere a person sees it; a real one is",
+  "e2e": true
+ },
+ {
+  "n": 485,
+  "what": "beta-fixes 4: the guest dashboard (desktop) hides a trust score of 0",
+  "edits": [
+   {
+    "file": "src/app/dashboard/guest/GuestDashboardClient.tsx",
+    "find": "          {hasTrustScore(user.trustScore) && (\n            <StatCard icon={<TrendingUp",
+    "replace": "          {(\n            <StatCard icon={<TrendingUp"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 4. a trust score of 0 is not shown anywhere a person sees it; a real one is",
+  "e2e": true
+ },
+ {
+  "n": 486,
+  "what": "beta-fixes 4: the guest dashboard (phone) hides a trust score of 0",
+  "edits": [
+   {
+    "file": "src/app/dashboard/guest/GuestDashboardClient.tsx",
+    "find": "...(hasTrustScore(user.trustScore) ? [{ label: 'Trust'",
+    "replace": "...(true ? [{ label: 'Trust'"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 4. a trust score of 0 is not shown anywhere a person sees it; a real one is",
+  "e2e": true
+ },
+ {
+  "n": 487,
+  "what": "beta-fixes 4: a host profile hides a trust score of 0",
+  "edits": [
+   {
+    "file": "src/app/profile/[id]/page.tsx",
+    "find": "{hasTrustScore(profile.trustScore) && <TrustRing",
+    "replace": "{<TrustRing"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 4. a trust score of 0 is not shown anywhere a person sees it; a real one is",
+  "e2e": true
+ },
+ {
+  "n": 488,
+  "what": "beta-fixes 4: the host bookings page hides a guest trust score of 0",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/bookings/page.tsx",
+    "find": "                          {hasTrustScore(trustScore) && (",
+    "replace": "                          {trustScore != null && ("
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 4. a trust score of 0 is not shown anywhere a person sees it; a real one is",
+  "e2e": true
+ },
+ {
+  "n": 489,
+  "what": "beta-fixes 5: a search outside Greater Accra opens the map on the first result region",
+  "edits": [
+   {
+    "file": "src/app/search/SearchClient.tsx",
+    "find": "{wide && <ListingsMap wanted={mapWanted} listings={mapListings} initialRegion={filters.region || listings[0]?.region}",
+    "replace": "{wide && <ListingsMap wanted={mapWanted} listings={mapListings} initialRegion={filters.region || undefined}"
+   },
+   {
+    "file": "src/app/search/SearchClient.tsx",
+    "find": "map={<ListingsMap wanted listings={mapListings} initialRegion={filters.region || listings[0]?.region}",
+    "replace": "map={<ListingsMap wanted listings={mapListings} initialRegion={filters.region || undefined}"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 5. a search for a city outside Greater Accra opens the map on it, with its pins",
+  "e2e": true
+ },
+ {
+  "n": 490,
+  "what": "beta-fixes 6: desktop search says New for a home with no reviews",
+  "edits": [
+   {
+    "file": "src/app/search/SearchClient.tsx",
+    "find": "{l.reviewCount > 0 ? l.avgRating.toFixed(1) : 'New'}",
+    "replace": "{l.avgRating.toFixed(1)}"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 6. copy: one bedroom, New on desktop search, the wishlist to one decimal, no receipt button, Monthly and Long-Term",
+  "e2e": true
+ },
+ {
+  "n": 491,
+  "what": "beta-fixes 6: 1 Bedroom, singular",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/ListingClient.tsx",
+    "find": "${listing.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}",
+    "replace": "Bedrooms"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 6. copy: one bedroom, New on desktop search, the wishlist to one decimal, no receipt button, Monthly and Long-Term",
+  "e2e": true
+ },
+ {
+  "n": 492,
+  "what": "beta-fixes 6: the wishlist rating to one decimal",
+  "edits": [
+   {
+    "file": "src/app/dashboard/guest/wishlist/page.tsx",
+    "find": "{ratingText(listing.rating, listing.reviews)}",
+    "replace": "{listing.rating}"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 6. copy: one bedroom, New on desktop search, the wishlist to one decimal, no receipt button, Monthly and Long-Term",
+  "e2e": true
+ },
+ {
+  "n": 493,
+  "what": "beta-fixes 6: no Download Receipt button until receipts exist",
+  "edits": [
+   {
+    "file": "src/app/bookings/[id]/BookingPageClient.tsx",
+    "find": "<Calendar size={16} /> My Bookings\n          </Link>\n",
+    "replace": "<Calendar size={16} /> My Bookings\n          </Link>\n          <button type=\"button\">Download Receipt</button>\n"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 6. copy: one bedroom, New on desktop search, the wishlist to one decimal, no receipt button, Monthly and Long-Term",
+  "e2e": true
+ },
+ {
+  "n": 494,
+  "what": "beta-fixes 6: the listing page names Monthly as guests see it",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/ListingClient.tsx",
+    "find": "  TEMP_STAY:  { label: 'Monthly',           color",
+    "replace": "  TEMP_STAY:  { label: 'Temporary Stay',    color"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 6. copy: one bedroom, New on desktop search, the wishlist to one decimal, no receipt button, Monthly and Long-Term",
+  "e2e": true
+ },
+ {
+  "n": 495,
+  "what": "beta-fixes 6: the host form names Monthly and Long-Term as guests see them",
+  "edits": [
+   {
+    "file": "src/lib/utils.ts",
+    "find": "  TEMP_STAY: { label: 'Monthly', desc: '1 to 11 months' },",
+    "replace": "  TEMP_STAY: { label: 'Temporary Stay', desc: '1 to 11 months' },"
+   }
+  ],
+  "testFile": "src/lib/rentalModeLabels.test.ts",
+  "test": "the host form names rental types as guests see them uses the same label as the rest of the site for each type"
+ },
+ {
+  "n": 496,
+  "what": "beta-fixes 6: ratingText says New with no reviews",
+  "edits": [
+   {
+    "file": "src/lib/ratings.ts",
+    "find": "  return count && count > 0 && avg != null",
+    "replace": "  return avg != null"
+   }
+  ],
+  "testFile": "src/lib/ratings.test.ts",
+  "test": "ratingText is \"New\" for a home with no reviews, whatever average is stored"
  }
 ]

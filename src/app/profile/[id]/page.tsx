@@ -8,6 +8,7 @@ import { HostIdBadge, SuperhostBadge, Badge } from '@/components/ui/Badge'
 import { PhotoLightbox } from '@/components/ui/PhotoLightbox'
 import { useAuth } from '@/context/AuthContext'
 import { formatDay } from '@/lib/dateText'
+import { hasTrustScore } from '@/lib/ratings'
 
 type ProfileData = {
   id: string
@@ -146,7 +147,8 @@ export default function ProfilePage() {
                     <Badge variant="gray">{profile.role}</Badge>
                   </div>
                 </div>
-                <TrustRing score={profile.trustScore} />
+                {/* No score yet (0 or none) is not shown (lib/ratings.ts) */}
+                {hasTrustScore(profile.trustScore) && <TrustRing score={profile.trustScore} />}
               </div>
 
               <div className="flex flex-wrap gap-4 text-sm text-[#6B645C] mb-4">

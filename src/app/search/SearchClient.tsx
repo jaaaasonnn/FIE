@@ -601,9 +601,9 @@ function SearchContent({ initial, rate: serverRate }: { initial: SearchInitial; 
                           {l.title}
                         </h3>
                         <div className="flex items-center gap-0.5 flex-shrink-0">
-                          <Star size={10} fill="#C9932E" color="#C9932E" />
+                          {l.reviewCount > 0 && <Star size={10} fill="#C9932E" color="#C9932E" />}
                           <span className="text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-                            {l.avgRating.toFixed(1)}
+                            {l.reviewCount > 0 ? l.avgRating.toFixed(1) : 'New'}
                           </span>
                         </div>
                       </div>
@@ -663,7 +663,7 @@ function SearchContent({ initial, rate: serverRate }: { initial: SearchInitial; 
         {/* RIGHT: sticky map — desktop only */}
         <div className="hidden md:block flex-[42] sticky"
           style={{ top: 'calc(4.25rem + 121px)', height: 'calc(100vh - 4.25rem - 121px)', padding: '12px 12px 12px 0' }}>
-          {wide && <ListingsMap wanted={mapWanted} listings={mapListings} initialRegion={filters.region || undefined}
+          {wide && <ListingsMap wanted={mapWanted} listings={mapListings} initialRegion={filters.region || listings[0]?.region}
             listingQuery={listingQuery} highlightId={hoveredCardId} onSelect={handleMapSelect} />}
         </div>
       </div>
@@ -671,7 +671,7 @@ function SearchContent({ initial, rate: serverRate }: { initial: SearchInitial; 
       {/* Phones: the map, as a button floating above the bottom bar, and full screen when pressed (phoneParts.tsx).
           Fixed to the screen, so drawing it once the phone's code has come moves nothing. */}
       <PhoneMapSlot total={total}
-        map={<ListingsMap wanted listings={mapListings} initialRegion={filters.region || undefined}
+        map={<ListingsMap wanted listings={mapListings} initialRegion={filters.region || listings[0]?.region}
           listingQuery={listingQuery} highlightId={hoveredCardId} onSelect={handleMapSelect} />} />
     </div>
   )

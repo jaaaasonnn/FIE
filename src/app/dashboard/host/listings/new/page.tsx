@@ -116,10 +116,10 @@ export default function NewListingPage() {
         return 'Enter a nightly price for Short Stay.'
       }
       if (form.rentalModes.includes('TEMP_STAY') && !form.priceMonthly) {
-        return 'Enter a monthly price for Temporary Stay.'
+        return 'Enter a monthly price for Monthly stays.'
       }
       if (form.rentalModes.includes('PERMANENT') && !form.priceAnnual) {
-        return 'Enter an annual rent for Permanent Rental.'
+        return 'Enter an annual rent for Long-Term rentals.'
       }
     }
     return null
@@ -311,7 +311,7 @@ export default function NewListingPage() {
 
       {form.rentalModes.includes('TEMP_STAY') && (
         <div className="p-4 rounded-xl border border-blue-200 bg-blue-50">
-          <h4 className="font-semibold text-sm mb-3" style={{ color: '#1E40AF' }}>Temporary Stay Pricing</h4>
+          <h4 className="font-semibold text-sm mb-3" style={{ color: '#1E40AF' }}>Monthly Pricing</h4>
           <Input label="Price per Month (USD $)" type="number" placeholder="e.g. 800"
             value={form.priceMonthly} onChange={(e) => setForm({ ...form, priceMonthly: e.target.value })} />
         </div>
@@ -319,7 +319,7 @@ export default function NewListingPage() {
 
       {form.rentalModes.includes('PERMANENT') && (
         <div className="p-4 rounded-xl border border-green-200 bg-green-50 space-y-3">
-          <h4 className="font-semibold text-sm" style={{ color: '#065F46' }}>Permanent Rental Pricing</h4>
+          <h4 className="font-semibold text-sm" style={{ color: '#065F46' }}>Long-Term Pricing</h4>
           <Input label="Annual Rent (USD $)" type="number" placeholder="e.g. 9600"
             value={form.priceAnnual} onChange={(e) => setForm({ ...form, priceAnnual: e.target.value })} />
           <Select label="Rent paid up front (months)" value={form.advanceMonthsRequired}
@@ -449,7 +449,7 @@ export default function NewListingPage() {
             ['Title', form.title || '-'],
             ['Type', form.propertyType || '-'],
             ['Location', [form.neighbourhood, form.city, form.region].filter(Boolean).join(', ') || '-'],
-            ['Bedrooms', `${form.bedrooms} beds, ${form.bathrooms} baths, max ${form.maxGuests} guests`],
+            ['Bedrooms', `${form.bedrooms} ${form.bedrooms === '1' ? 'bed' : 'beds'}, ${form.bathrooms} ${form.bathrooms === '1' ? 'bath' : 'baths'}, max ${form.maxGuests} ${form.maxGuests === '1' ? 'guest' : 'guests'}`],
             ['Rental Modes', form.rentalModes.join(', ') || '-'],
             ['Photos', `${photos.length} uploaded`],
             ['Nightly Price', form.priceNightly ? `$${form.priceNightly}` : '-'],

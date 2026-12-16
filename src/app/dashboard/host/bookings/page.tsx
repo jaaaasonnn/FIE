@@ -10,8 +10,8 @@ import { formatStayDate } from '@/lib/stayDates'
 import { CancelDialog } from '@/components/booking/CancelDialog'
 import { problemLinkLabel } from '@/lib/disputes'
 import { payState } from '@/lib/payDeadline'
-import { hostShare } from '@/lib/disputes'
-import { formatUsd } from '@/lib/utils'
+import { guestRefundLine, hostEarningLine } from '@/lib/hostEarningLine'
+import { hasTrustScore } from '@/lib/ratings'
 import { RentSchedule, type ScheduleInstalment } from '@/components/booking/RentSchedule'
 import { endTenancyQuote, rentStatus } from '@/lib/rentRules'
 
@@ -221,7 +221,10 @@ export default function HostBookingsPage() {
             {bookings.map((b) => {
               const pay       = payState(b)
               const s         = (pay && PAY_STATE_UI[pay]) ?? STATUS_UI[b.status] ?? STATUS_UI['PENDING']
-              const trustScore = b.guest.trustScore ?? 0
+              const trustScore = b.guest.trustScore
+              // What the payout code will do: nothing on a cancelled or declined booking (lib/hostEarningLine.ts)
+              const earning   = hostEarningLine(b)
+              const refunded  = guestRefundLine(b)
               const rent      = rentStatus(b.instalments, b)
               // Shown only where ending would do something; the server decides again
               const canEnd    = endTenancyQuote({
@@ -243,10 +246,13 @@ export default function HostBookingsPage() {
                           {b.guest.isVerified && (
                             <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: '#DBEAFE', color: '#1E40AF' }}><CheckCircle size={11} aria-hidden /> ID checked</span>
                           )}
-                          <span className="text-xs px-2 py-0.5 rounded-full"
-                            style={{ backgroundColor: trustScore >= 80 ? '#D1FAE5' : '#FEF3C7', color: trustScore >= 80 ? '#065F46' : '#92400E' }}>
-                            Trust: {trustScore}/100
-                          </span>
+                          {/* No score yet (0 or none) is not shown (lib/ratings.ts) */}
+                          {hasTrustScore(trustScore) && (
+                            <span className="text-xs px-2 py-0.5 rounded-full"
+                              style={{ backgroundColor: trustScore >= 80 ? '#D1FAE5' : '#FEF3C7', color: trustScore >= 80 ? '#065F46' : '#92400E' }}>
+                              Trust: {trustScore}/100
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-[#6B645C] mb-1">{b.listing.title} · {MODE_LABELS[b.rentalMode] ?? b.rentalMode}</p>
                         <p className="text-xs text-[#736D62]">
@@ -267,8 +273,11 @@ export default function HostBookingsPage() {
                       <p className="font-bold text-sm" style={{ color: 'var(--color-text-primary)' }}>
                         ${b.totalPrice.toLocaleString('en-US')}
                         <span className="text-xs font-normal text-[#736D62] block">
-                          You earn {formatUsd(hostShare(b.subtotal))} after commission{rent ? ', month by month' : ''}
+                          {earning.text}{rent && !earning.noPayout ? ', month by month' : ''}
                         </span>
+                        {refunded && (
+                          <span className="text-xs font-normal text-[#736D62] block">{refunded}</span>
+                        )}
                         {rent?.kind === 'NEXT' && (
                           <span className="text-xs font-normal block" style={{ color: rent.overdue ? '#991B1B' : '#6B645C' }}>
                             {rent.overdue ? 'Rent late, was due' : 'Next rent due'} {formatStayDate(rent.instalment.dueDate, { day: 'numeric', month: 'short' })}

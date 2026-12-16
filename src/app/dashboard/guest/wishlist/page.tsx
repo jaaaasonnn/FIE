@@ -8,6 +8,7 @@ import { useExchangeRate } from '@/context/ExchangeRateContext'
 import { formatUsdCompact, getPrimaryPrice } from '@/lib/utils'
 import { aboutCedis, cardPrice, type CardPrice } from '@/lib/exploreRows'
 import { PhoneEmpty } from '@/components/ui/PhoneEmpty'
+import { ratingText } from '@/lib/ratings'
 
 type WishlistItem = {
   id: string
@@ -237,8 +238,9 @@ export default function WishlistPage() {
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <h3 className="font-semibold text-sm leading-snug" style={{ color: 'var(--color-text-primary)' }}>{listing.title}</h3>
                       <div className="flex items-center gap-0.5 flex-shrink-0">
-                        <Star size={12} className="fill-amber-400 text-amber-400" />
-                        <span className="text-xs font-medium">{listing.rating}</span>
+                        {listing.reviews > 0 && <Star size={12} className="fill-amber-400 text-amber-400" />}
+                        {/* One decimal, or "New", as on every other card (lib/ratings.ts) */}
+                        <span className="text-xs font-medium">{ratingText(listing.rating, listing.reviews)}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-1 text-xs text-[#6B645C] mb-3">

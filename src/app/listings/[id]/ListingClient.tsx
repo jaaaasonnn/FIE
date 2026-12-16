@@ -34,6 +34,7 @@ import { ListingGallery } from '@/components/listing/ListingGallery'
 import { DIGITAL_ADDRESS_PUBLIC, checkExplanation, type PublicCheck } from '@/lib/listingCheckRules'
 import { formatDay } from '@/lib/dateText'
 import { SITE_NAME } from '@/lib/seo'
+import { hasTrustScore } from '@/lib/ratings'
 
 // ── API types ────────────────────────────────────────────────────────────────
 type ApiListing = {
@@ -95,8 +96,8 @@ const AMENITY_ICONS: Record<string, React.ReactNode> = {
 
 const MODE_LABELS: Record<string, { label: string; color: string }> = {
   SHORT_STAY: { label: 'Short Stay',        color: 'var(--color-accent)' },
-  TEMP_STAY:  { label: 'Temporary Stay',    color: 'var(--color-accent)' },
-  PERMANENT:  { label: 'Permanent Rental',  color: 'var(--color-accent)' },
+  TEMP_STAY:  { label: 'Monthly',           color: 'var(--color-accent)' },
+  PERMANENT:  { label: 'Long-Term',         color: 'var(--color-accent)' },
 }
 
 type BookedRange = { start: string; end: string; status: string }
@@ -408,7 +409,7 @@ export function ListingClient({ initial = null }: { initial?: ListingInitial | n
             <div className="flex flex-wrap items-center gap-3 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               <span className="flex items-center gap-1">
                 <Star size={14} className="fill-amber-400 text-amber-400" />
-                <strong>{listing.avgRating.toFixed(1)}</strong> ({listing.reviewCount} reviews)
+                <strong>{listing.avgRating.toFixed(1)}</strong> ({listing.reviewCount} {listing.reviewCount === 1 ? 'review' : 'reviews'})
               </span>
               <span>·</span>
               <span className="flex items-center gap-1"><MapPin size={14} />{listing.neighbourhood ?? listing.city}, {listing.city}</span>
@@ -449,9 +450,9 @@ export function ListingClient({ initial = null }: { initial?: ListingInitial | n
             {/* Quick facts */}
             <div className="soft-panel grid grid-cols-3 gap-4 p-6">
               {[
-                { icon: <Bed   size={20} />, val: `${listing.bedrooms} Bedrooms` },
-                { icon: <Bath  size={20} />, val: `${listing.bathrooms} Bathrooms` },
-                { icon: <Users size={20} />, val: `Up to ${listing.maxGuests} guests` },
+                { icon: <Bed   size={20} />, val: `${listing.bedrooms} ${listing.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}` },
+                { icon: <Bath  size={20} />, val: `${listing.bathrooms} ${listing.bathrooms === 1 ? 'Bathroom' : 'Bathrooms'}` },
+                { icon: <Users size={20} />, val: `Up to ${listing.maxGuests} ${listing.maxGuests === 1 ? 'guest' : 'guests'}` },
               ].map(({ icon, val }) => (
                 <div key={val} className="text-center">
                   <div className="flex justify-center mb-1" style={{ color: 'var(--color-accent)' }}>{icon}</div>
@@ -585,7 +586,8 @@ export function ListingClient({ initial = null }: { initial?: ListingInitial | n
                   </p>
                   <div className="flex gap-4 text-xs" style={{ color: 'var(--color-text-secondary)' }}>
                     <span><strong>{listing.reviewCount}</strong> reviews on this listing</span>
-                    <span>Trust score <strong>{listing.host.trustScore}</strong>/100</span>
+                    {/* No score yet (0 or none) is not shown (lib/ratings.ts) */}
+                    {hasTrustScore(listing.host.trustScore) && <span>Trust score <strong>{listing.host.trustScore}</strong>/100</span>}
                   </div>
                 </div>
               </div>

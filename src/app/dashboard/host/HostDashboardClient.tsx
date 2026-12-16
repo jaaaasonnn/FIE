@@ -17,6 +17,7 @@ import { COMMISSION_PERCENT } from '@/lib/fees'
 import { readJson } from '@/lib/clientFetch'
 import { LoadFailed } from '@/components/ui/LoadFailed'
 import Image from 'next/image'
+import { hostAvgRating, ratingText } from '@/lib/ratings'
 
 type ApiListing = {
   id: string
@@ -132,9 +133,8 @@ function HostDashboardContent({ initial }: { initial: HostDashboardInitial }) {
   const activeListings = listings.filter((l) => l.isActive)
   const activeBookings = bookings.filter((b) => b.status === 'CONFIRMED' || b.status === 'PENDING')
   const recentBookings = bookings.slice(0, 5)
-  const avgRating = listings.length
-    ? listings.reduce((s, l) => s + (l.avgRating || 0), 0) / listings.length
-    : 0
+  // Over the reviews themselves: a home with none does not count as 0 (lib/ratings.ts)
+  const avgRating = hostAvgRating(listings)
   // The host's share of what has been paid for stays and rent that fall in
   // this calendar month in Ghana (lib/hostEarnings.ts)
   const earnedThisMonth = monthEarnings(bookings)
@@ -272,7 +272,7 @@ function HostDashboardContent({ initial }: { initial: HostDashboardInitial }) {
               <StatCard
                 icon={<Star size={18} style={{ color: '#F59E0B' }} />}
                 label="Avg Rating"
-                value={listings.length ? avgRating.toFixed(1) : '-'}
+                value={!listings.length ? '-' : avgRating == null ? 'New' : avgRating.toFixed(1)}
                 sub={listings.length ? `${listings.reduce((s, l) => s + (l.reviewCount || 0), 0)} reviews` : 'No listings yet'}
               />
             </div>
@@ -402,7 +402,7 @@ function HostDashboardContent({ initial }: { initial: HostDashboardInitial }) {
                             </span>
                           </div>
                           <div className="flex gap-2 text-xs text-[#6B645C] mb-3">
-                            <span className="inline-flex items-center gap-1"><Star size={11} className="fill-current" aria-hidden />{l.avgRating?.toFixed(1) ?? '0.0'}</span>
+                            <span className="inline-flex items-center gap-1"><Star size={11} className="fill-current" aria-hidden />{ratingText(l.avgRating, l.reviewCount)}</span>
                             <span>·</span>
                             <span>{l.reviewCount ?? 0} reviews</span>
                           </div>

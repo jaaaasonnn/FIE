@@ -75,8 +75,8 @@ export const MOMO_NETWORKS = ['MTN', 'Vodafone', 'AirtelTigo']
 
 export const RENTAL_MODES = {
   SHORT_STAY: { label: 'Short Stay', desc: 'Nightly or weekly' },
-  TEMP_STAY: { label: 'Temporary Stay', desc: '1 to 11 months' },
-  PERMANENT: { label: 'Permanent Rental', desc: '12+ months lease' }
+  TEMP_STAY: { label: 'Monthly', desc: '1 to 11 months' },
+  PERMANENT: { label: 'Long-Term', desc: '12+ months lease' }
 }
 
 // The two rates everything else follows. Guests pay no service fee; FieGH's

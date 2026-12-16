@@ -21,6 +21,8 @@ import { NotificationsList, type Notification } from '@/components/Notifications
 import { VerifyEmailNotice } from '@/components/account/VerifyEmailNotice'
 import { problemLinkLabel } from '@/lib/disputes'
 import { rentStatus } from '@/lib/rentRules'
+import { amountPaidFor } from '@/lib/hostEarningLine'
+import { hasTrustScore } from '@/lib/ratings'
 import type { ScheduleInstalment } from '@/components/booking/RentSchedule'
 import { readJson } from '@/lib/clientFetch'
 import { PhoneEmpty } from '@/components/ui/PhoneEmpty'
@@ -302,12 +304,13 @@ export function GuestDashboardClient({ initial = null }: { initial?: GuestDashbo
             )}
           </div>
         </div>
-        <dl className="md:hidden max-md:order-1 grid grid-cols-4 mb-5 rounded-2xl" style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-border)' }}>
+        <dl className={`md:hidden max-md:order-1 grid ${hasTrustScore(user.trustScore) ? 'grid-cols-4' : 'grid-cols-3'} mb-5 rounded-2xl`} style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-border)' }}>
           {[
             { label: 'Bookings', value: dataLoading ? '-' : bookings.length },
             { label: 'Saved', value: dataLoading ? '-' : wishlistCount },
             { label: 'Reviews', value: dataLoading ? '-' : reviewsGivenCount },
-            { label: 'Trust', value: `${user.trustScore ?? 0}` },
+            // No score yet (0 or none) is not shown (lib/ratings.ts)
+            ...(hasTrustScore(user.trustScore) ? [{ label: 'Trust', value: `${user.trustScore}` }] : []),
           ].map(({ label, value }, i) => (
             <div key={label} className="flex flex-col items-center py-2.5 min-w-0" style={i ? { borderLeft: '1px solid var(--color-border)' } : undefined}>
               <dd className="text-base font-semibold" style={{ color: 'var(--color-text-primary)' }}>{value}</dd>
@@ -318,7 +321,7 @@ export function GuestDashboardClient({ initial = null }: { initial?: GuestDashbo
         <VerifyEmailNotice className="mb-6 max-md:order-3" serverUser={initial?.user} />
         <NotificationsList className="mb-6 max-md:order-3" initial={initial?.notifications} />
         {/* Stats */}
-        <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className={`hidden md:grid ${hasTrustScore(user.trustScore) ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-3'} gap-4 mb-8`}>
           <StatCard icon={<Calendar size={18} style={{ color: 'var(--color-accent)' }} />}
             label="Total Bookings" value={dataLoading ? '-' : bookings.length}
             sub={dataLoading ? undefined : `${completedCount} completed`} />
@@ -326,9 +329,11 @@ export function GuestDashboardClient({ initial = null }: { initial?: GuestDashbo
             label="Saved Properties" value={dataLoading ? '-' : wishlistCount} />
           <StatCard icon={<Star size={18} style={{ color: '#F59E0B' }} />}
             label="Reviews Given" value={dataLoading ? '-' : reviewsGivenCount} />
-          <StatCard icon={<TrendingUp size={18} style={{ color: '#059669' }} />}
-            label="Trust Score" value={`${user.trustScore ?? 0}/100`}
-            sub={user.isVerified ? undefined : 'ID verify to boost'} />
+          {hasTrustScore(user.trustScore) && (
+            <StatCard icon={<TrendingUp size={18} style={{ color: '#059669' }} />}
+              label="Trust Score" value={`${user.trustScore}/100`}
+              sub={user.isVerified ? undefined : 'ID verify to boost'} />
+          )}
         </div>
 
         {/* Nav links */}
@@ -415,6 +420,10 @@ export function GuestDashboardClient({ initial = null }: { initial?: GuestDashbo
                 const photo = firstPhoto(b.listing?.photos ?? '[]')
                 // Paid in instalments: what is due now, or next, in place of the whole tenancy's rent
                 const rent = rentStatus(b.instalments, b)
+                // A booking that ended before it was paid owes nothing: no "due now" on it
+                const unpaidEnded = b.paymentStatus === 'UNPAID' && (b.status === 'CANCELLED' || b.status === 'DECLINED')
+                // What was charged (the first payment on rent), whatever was refunded since
+                const shown = b.paymentStatus === 'UNPAID' ? b.totalPrice : amountPaidFor(b)
                 return (
                   <div key={b.id} className="soft-panel overflow-hidden">
                     <div className="flex gap-4 p-4">
@@ -458,18 +467,20 @@ export function GuestDashboardClient({ initial = null }: { initial?: GuestDashbo
                               </span>
                             </p>
                           )
+                        ) : unpaidEnded ? (
+                          <p className="text-xs mt-2 text-[#6B645C]">Nothing was charged.</p>
                         ) : (
                           <p className="text-sm font-bold mt-2" style={{ color: 'var(--color-text-primary)' }}>
-                            <span className="font-normal text-xs text-[#6B645C] mr-1.5 max-md:block max-md:mb-0.5">{b.paymentStatus === 'PAID' ? 'Total paid' : 'Total due now'}</span>
+                            <span className="font-normal text-xs text-[#6B645C] mr-1.5 max-md:block max-md:mb-0.5">{b.paymentStatus === 'UNPAID' ? 'Total due now' : 'Total paid'}</span>
                             {/* A phone: the amounts on a line of their own; each phrase kept whole, so a very large amount
                                 wraps between them, never inside one */}
                             <span>
-                              <span className="max-md:whitespace-nowrap">{formatUsd(b.totalPrice)}</span>
-                              {ghsRate && <span className="font-normal text-xs text-[#736D62] ml-1 max-md:ml-0"><span className="md:hidden"> · </span><span className="max-md:whitespace-nowrap">About GH₵ {(b.totalPrice * ghsRate).toLocaleString('en-US', { maximumFractionDigits: 0 })}</span></span>}
+                              <span className="max-md:whitespace-nowrap">{formatUsd(shown)}</span>
+                              {ghsRate && <span className="font-normal text-xs text-[#736D62] ml-1 max-md:ml-0"><span className="md:hidden"> · </span><span className="max-md:whitespace-nowrap">About GH₵ {(shown * ghsRate).toLocaleString('en-US', { maximumFractionDigits: 0 })}</span></span>}
                             </span>
                           </p>
                         )}
-                        {b.damageDeposit > 0 && (!rent || rent.kind === 'FIRST') && (
+                        {b.damageDeposit > 0 && !unpaidEnded && (!rent || rent.kind === 'FIRST') && (
                           <p className="text-xs text-[#6B645C] mt-0.5">{depositIncludedNote(b.damageDeposit)}</p>
                         )}
                         {pay === 'AWAITING_PAYMENT' && b.payBy && (
