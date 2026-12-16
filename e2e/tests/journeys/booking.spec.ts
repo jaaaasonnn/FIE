@@ -11,8 +11,9 @@ test.describe('search', () => {
   test('search by city shows the homes there and not others, with a pin for each on the map @core', async ({ page, world, browserName }) => {
     const host = await world.host()
     const city = `Wa${Date.now().toString(36)}`
-    // (placed inside the map's opening view, around Accra: the map only draws pins for what is in view)
-    const here = await Promise.all([world.listing(host, { city, priceNightly: 60, lat: 5.56, lng: -0.19 }), world.listing(host, { city, priceNightly: 95, lat: 5.57, lng: -0.2 })])
+    // (placed around Accra, in the region their coordinates are in: the map opens on the first result's region and
+    // only draws pins for what is in view)
+    const here = await Promise.all([world.listing(host, { city, region: 'Greater Accra', priceNightly: 60, lat: 5.56, lng: -0.19 }), world.listing(host, { city, region: 'Greater Accra', priceNightly: 95, lat: 5.57, lng: -0.2 })])
     const elsewhere = await world.listing(host, { city: `Bolga${Date.now().toString(36)}` })
     await page.goto('/search')
     await searchFor(page, city)
