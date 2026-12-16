@@ -37,8 +37,8 @@ describe('hostEarningLine', () => {
     expect(hostEarningLine({ ...base, status: 'CANCELLED' }).text).toBe('Booking cancelled: no payout')
   })
 
-  it('a declined booking: no payout', () => {
-    expect(hostEarningLine({ ...base, status: 'DECLINED' }).noPayout).toBe(true)
+  it('a declined booking: no payout, and says declined', () => {
+    expect(hostEarningLine({ ...base, status: 'DECLINED' })).toEqual({ noPayout: true, text: 'Booking declined: no payout' })
   })
 
   it('never earns a share of more than the stay price, and never below 0', () => {

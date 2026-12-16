@@ -8,6 +8,7 @@ import { hostShare } from '@/lib/disputes'
 import { formatUsd } from '@/lib/utils'
 
 export const NO_PAYOUT_LINE = 'Booking cancelled: no payout'
+export const NO_PAYOUT_DECLINED_LINE = 'Booking declined: no payout'
 
 export type EarningLineBooking = {
   status: string
@@ -36,7 +37,8 @@ export function guestRefundLine(b: EarningLineBooking): string | null {
 
 /** The earnings line: no payout on a cancelled or declined booking, else the host's share after any stay refund. */
 export function hostEarningLine(b: EarningLineBooking): { noPayout: boolean; text: string } {
-  if (b.status === 'CANCELLED' || b.status === 'DECLINED') return { noPayout: true, text: NO_PAYOUT_LINE }
+  if (b.status === 'CANCELLED') return { noPayout: true, text: NO_PAYOUT_LINE }
+  if (b.status === 'DECLINED') return { noPayout: true, text: NO_PAYOUT_DECLINED_LINE }
   const stayRefund = num((b.refund as RefundFacts | null | undefined)?.stayRefund) ?? 0
   return { noPayout: false, text: `You earn ${formatUsd(hostShare(b.subtotal, stayRefund))} after commission` }
 }

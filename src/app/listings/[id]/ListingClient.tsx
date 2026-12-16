@@ -408,8 +408,13 @@ export function ListingClient({ initial = null }: { initial?: ListingInitial | n
             </h1>
             <div className="flex flex-wrap items-center gap-3 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               <span className="flex items-center gap-1">
-                <Star size={14} className="fill-amber-400 text-amber-400" />
-                <strong>{listing.avgRating.toFixed(1)}</strong> ({listing.reviewCount} {listing.reviewCount === 1 ? 'review' : 'reviews'})
+                {/* No reviews yet: "New", as on the cards (lib/ratings.ts) */}
+                {listing.reviewCount > 0 ? (
+                  <>
+                    <Star size={14} className="fill-amber-400 text-amber-400" />
+                    <strong>{listing.avgRating.toFixed(1)}</strong> ({listing.reviewCount} {listing.reviewCount === 1 ? 'review' : 'reviews'})
+                  </>
+                ) : <strong>New</strong>}
               </span>
               <span>·</span>
               <span className="flex items-center gap-1"><MapPin size={14} />{listing.neighbourhood ?? listing.city}, {listing.city}</span>

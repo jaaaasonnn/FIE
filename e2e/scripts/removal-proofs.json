@@ -5801,7 +5801,7 @@
   "edits": [
    {
     "file": "src/lib/hostEarningLine.ts",
-    "find": "  if (b.status === 'CANCELLED' || b.status === 'DECLINED') return { noPayout: true, text: NO_PAYOUT_LINE }\n",
+    "find": "  if (b.status === 'CANCELLED') return { noPayout: true, text: NO_PAYOUT_LINE }\n",
     "replace": ""
    }
   ],
@@ -6088,5 +6088,74 @@
   ],
   "testFile": "src/lib/ratings.test.ts",
   "test": "ratingText is \"New\" for a home with no reviews, whatever average is stored"
+ },
+ {
+  "n": 497,
+  "what": "AS46: on a phone sending scrolls only the thread box, never the page",
+  "edits": [
+   {
+    "file": "src/components/messages/MessagesInbox.tsx",
+    "find": "    if (onPhone()) {\n      const box = end.parentElement",
+    "replace": "    if (false) {\n      const box = end.parentElement"
+   }
+  ],
+  "testFile": "e2e/tests/layout/messages-send.spec.ts",
+  "test": "a phone: after sending, the newest message and the field are on screen and the field keeps the focus @core",
+  "e2e": true
+ },
+ {
+  "n": 498,
+  "what": "AS46: on a phone the field is read-only, not disabled, while sending, so it keeps the focus",
+  "edits": [
+   {
+    "file": "src/components/messages/MessagesInbox.tsx",
+    "find": "disabled={sending && !phoneSend}",
+    "replace": "disabled={sending}"
+   }
+  ],
+  "testFile": "e2e/tests/layout/messages-send.spec.ts",
+  "test": "a phone: after sending, the newest message and the field are on screen and the field keeps the focus @core",
+  "e2e": true
+ },
+ {
+  "n": 499,
+  "what": "beta-fixes 6: the listing page header says New for a home with no reviews",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/ListingClient.tsx",
+    "find": ") : <strong>New</strong>}",
+    "replace": ") : <strong>0.0 (0 reviews)</strong>}"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/beta-fixes.spec.ts",
+  "test": "beta walkthrough fixes 6. copy: one bedroom, New on desktop search, the wishlist to one decimal, no receipt button, Monthly and Long-Term",
+  "e2e": true
+ },
+ {
+  "n": 500,
+  "what": "beta-fixes 2: a declined booking says declined, not cancelled",
+  "edits": [
+   {
+    "file": "src/lib/hostEarningLine.ts",
+    "find": "return { noPayout: true, text: NO_PAYOUT_DECLINED_LINE }",
+    "replace": "return { noPayout: true, text: NO_PAYOUT_LINE }"
+   }
+  ],
+  "testFile": "src/lib/hostEarningLine.test.ts",
+  "test": "hostEarningLine a declined booking: no payout, and says declined"
+ },
+ {
+  "n": 501,
+  "what": "AS46: on a phone a tap on Send leaves the focus in the field",
+  "edits": [
+   {
+    "file": "src/components/messages/MessagesInbox.tsx",
+    "find": "onMouseDown={(e) => { if (onPhone()) e.preventDefault() }}",
+    "replace": "onMouseDown={() => {}}"
+   }
+  ],
+  "testFile": "e2e/tests/layout/messages-send.spec.ts",
+  "test": "a phone: after sending, the newest message and the field are on screen and the field keeps the focus @core",
+  "e2e": true
  }
 ]

@@ -22,6 +22,10 @@ const POLL_MS = 8000
 const THREAD_BESIDE_LIST = '(min-width: 640px)'
 const threadBesideList = () => window.matchMedia(THREAD_BESIDE_LIST).matches
 
+/** A phone (AS46): sending scrolls only the thread, never the page, and the field keeps the keyboard open. Desktop as it was. */
+const PHONE = '(max-width: 767px)'
+const onPhone = () => window.matchMedia(PHONE).matches
+
 type SeedPeer = {
   otherUserId: string
   otherName?: string
@@ -61,6 +65,8 @@ export function MessagesInbox({ userId, role, seed = null, nav }: Props) {
   const [mobileThread, setMobileThread] = useState(false)
   const [newMsg, setNewMsg] = useState('')
   const [sending, setSending] = useState(false)
+  // A send started on a phone keeps the field focused (read-only, not disabled) so the keyboard stays open (AS46)
+  const [phoneSend, setPhoneSend] = useState(false)
   const [sendError, setSendError] = useState('')
   const [search, setSearch] = useState('')
   // Seed peer display info, tagged with the seed conversation it was resolved
@@ -304,9 +310,16 @@ export function MessagesInbox({ userId, role, seed = null, nav }: Props) {
     markReadOnServer(activeConv).then(() => clearUnread(convId))
   }, [activeConv?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Scroll to bottom on new messages
+  // Scroll to bottom on new messages. On a phone only the thread's own box scrolls: scrollIntoView also scrolled the
+  // page, bringing the end of the thread (just above the field) to the top of the screen, so the field jumped to the
+  // top and the newest message went above it (AS46). Desktop keeps scrollIntoView as it was.
   useEffect(() => {
-    threadEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const end = threadEndRef.current
+    if (!end) return
+    if (onPhone()) {
+      const box = end.parentElement
+      box?.scrollTo({ top: box.scrollHeight, behavior: 'smooth' })
+    } else end.scrollIntoView({ behavior: 'smooth' })
   }, [activeConv?.messages.length])
 
   const filtered = useMemo(() => {
@@ -330,6 +343,7 @@ export function MessagesInbox({ userId, role, seed = null, nav }: Props) {
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault()
     if (!newMsg.trim() || !activeConv || sending) return
+    setPhoneSend(onPhone())
     setSending(true)
     setSendError('')
     const text = newMsg.trim()
@@ -585,10 +599,13 @@ export function MessagesInbox({ userId, role, seed = null, nav }: Props) {
                     onChange={(e) => setNewMsg(e.target.value)}
                     placeholder={role === 'guest' ? 'Type a message...' : 'Type a message to your guest...'}
                     className="flex-1 max-md:min-w-0 px-4 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-amber-400"
-                    disabled={sending}
+                    disabled={sending && !phoneSend}
+                    readOnly={sending && phoneSend}
                   />
                   <button
                     type="submit"
+                    // On a phone a tap on Send leaves the focus in the field, so the keyboard stays open (AS46)
+                    onMouseDown={(e) => { if (onPhone()) e.preventDefault() }}
                     disabled={sending || !newMsg.trim()}
                     className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:opacity-90"
                     style={{ backgroundColor: 'var(--color-accent)', opacity: sending || !newMsg.trim() ? 0.6 : 1 }}

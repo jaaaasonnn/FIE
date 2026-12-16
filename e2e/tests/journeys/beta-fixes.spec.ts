@@ -193,6 +193,11 @@ test.describe('beta walkthrough fixes', () => {
     await expect(page.getByText('Monthly', { exact: true }).first()).toBeVisible()
     await expect(page.getByText('Long-Term', { exact: true }).first()).toBeVisible()
     await expect(page.getByText(/Temporary Stay|Permanent Rental/)).toHaveCount(0)
+    // No reviews yet: the header under the title says New, not 0.0 (0 reviews)
+    const header = page.getByRole('heading', { name: home.title, level: 1 }).locator('xpath=following-sibling::div[1]')
+    await expect(header).toContainText('New')
+    await expect(header).not.toContainText('0.0')
+    await expect(header).not.toContainText('0 reviews')
 
     await page.goto('/search')
     await searchFor(page, city)
