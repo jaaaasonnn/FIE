@@ -5770,12 +5770,12 @@
  },
  {
   "n": 474,
-  "what": "beta-fixes 1: hostAvgRating leaves homes with no reviews out",
+  "what": "beta-fixes 1: hostAvgRating weights each home by its reviews (a plain mean of homes counted new ones as 0)",
   "edits": [
    {
     "file": "src/lib/ratings.ts",
-    "find": "    if (n > 0 && l.avgRating != null && Number.isFinite(l.avgRating)) {",
-    "replace": "    if (l.avgRating != null && Number.isFinite(l.avgRating)) {"
+    "find": "    if (n > 0 && l.avgRating != null && Number.isFinite(l.avgRating)) {\n      sum += l.avgRating * n\n      count += n\n    }",
+    "replace": "    sum += l.avgRating ?? 0\n    count += 1"
    }
   ],
   "testFile": "src/lib/ratings.test.ts",
