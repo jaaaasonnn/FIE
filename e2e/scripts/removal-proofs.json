@@ -6157,5 +6157,296 @@
   "testFile": "e2e/tests/layout/messages-send.spec.ts",
   "test": "a phone: after sending, the newest message and the field are on screen and the field keeps the focus @core",
   "e2e": true
+ },
+ {
+  "n": 502,
+  "what": "launch-wording AS39: Pay on a booking ended because its home went is refused as that, with the code",
+  "edits": [
+   {
+    "file": "src/lib/homeAvailability.ts",
+    "find": "if (b.status !== 'CANCELLED' || b.cancelledBy",
+    "replace": "if (b.status === b.status || b.cancelledBy"
+   }
+  ],
+  "testFile": "src/lib/homeAvailability.test.ts",
+  "test": "a home that is no longer available AS39: Pay on a booking ended because its home went says so, with the code; refunded once money arrived"
+ },
+ {
+  "n": 503,
+  "what": "launch-wording AS39: once money arrived and a refund is recorded, the guest is told it is being refunded",
+  "edits": [
+   {
+    "file": "src/lib/homeAvailability.ts",
+    "find": "error: b.hasRefund ? HOME_GONE_REFUNDED : HOME_NO_LONGER_AVAILABLE",
+    "replace": "error: HOME_NO_LONGER_AVAILABLE"
+   }
+  ],
+  "testFile": "src/lib/homeAvailability.test.ts",
+  "test": "a home that is no longer available AS39: Pay on a booking ended because its home went says so, with the code; refunded once money arrived"
+ },
+ {
+  "n": 504,
+  "what": "launch-wording AS39: the payments route applies the rule before its other checks",
+  "edits": [
+   {
+    "file": "src/app/api/payments/route.ts",
+    "find": "endedForHomeRefusal({ ...booking, hasRefund",
+    "replace": "endedForHomeRefusal({ ...booking, status: 'NOT_ENDED', hasRefund"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/switched-off.spec.ts",
+  "test": "a home switched off while a guest still has an old page AS39: Pay after the expiry job ended the booking says the home is gone; once money arrived, that it is being refunded",
+  "e2e": true
+ },
+ {
+  "n": 505,
+  "what": "launch-wording AS39: the payments route tells the rule whether a refund exists",
+  "edits": [
+   {
+    "file": "src/app/api/payments/route.ts",
+    "find": "hasRefund: booking.refund !== null",
+    "replace": "hasRefund: false"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/switched-off.spec.ts",
+  "test": "a home switched off while a guest still has an old page AS39: Pay after the expiry job ended the booking says the home is gone; once money arrived, that it is being refunded",
+  "e2e": true
+ },
+ {
+  "n": 506,
+  "what": "launch-wording 4: once counts are known a region with no homes is left out",
+  "edits": [
+   {
+    "file": "src/lib/regionTiles.ts",
+    "find": "return regions.filter((r) => (counts[r.name] ?? 0) > 0)",
+    "replace": "return [...regions]"
+   }
+  ],
+  "testFile": "src/lib/regionTiles.test.ts",
+  "test": "region tiles on the desktop home page leaves out a region with no homes once the counts are known, keeping the order"
+ },
+ {
+  "n": 507,
+  "what": "launch-wording 4: no region with homes, no section",
+  "edits": [
+   {
+    "file": "src/components/home/RegionsSection.tsx",
+    "find": "  if (shown.length === 0) return null\n",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 4. region tiles: blank while counts load; once known, no region without homes, equal tiles for one or two, the first with homes leads",
+  "e2e": true
+ },
+ {
+  "n": 508,
+  "what": "launch-wording 4: one or two regions are equal tiles, with no tall tile",
+  "edits": [
+   {
+    "file": "src/components/home/RegionsSection.tsx",
+    "find": "const equal = shown.length < 3",
+    "replace": "const equal = shown.length < 0"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 4. region tiles: blank while counts load; once known, no region without homes, equal tiles for one or two, the first with homes leads",
+  "e2e": true
+ },
+ {
+  "n": 509,
+  "what": "launch-wording 4: the home page draws only the regions the rule leaves",
+  "edits": [
+   {
+    "file": "src/components/home/RegionsSection.tsx",
+    "find": "const shown = shownRegions(regions, counts)",
+    "replace": "const shown = counts && Object.keys(counts).length === 0 ? [] : regions"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 4. region tiles: blank while counts load; once known, no region without homes, equal tiles for one or two, the first with homes leads",
+  "e2e": true
+ },
+ {
+  "n": 510,
+  "what": "launch-wording 1: the badge says Top host",
+  "edits": [
+   {
+    "file": "src/components/ui/Badge.tsx",
+    "find": "aria-hidden /> Top host",
+    "replace": "aria-hidden /> Superhost"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 1. Top host on the listing, search filter, wishlist, FAQ and How it works; never Superhost",
+  "e2e": true
+ },
+ {
+  "n": 511,
+  "what": "launch-wording 1: the search filter says Top host",
+  "edits": [
+   {
+    "file": "src/app/search/FilterPanel.tsx",
+    "find": "label: 'Top host'",
+    "replace": "label: 'Superhost'"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 1. Top host on the listing, search filter, wishlist, FAQ and How it works; never Superhost",
+  "e2e": true
+ },
+ {
+  "n": 512,
+  "what": "launch-wording 1: the wishlist badge says Top host",
+  "edits": [
+   {
+    "file": "src/app/dashboard/guest/wishlist/page.tsx",
+    "find": "aria-hidden /> Top host</span>",
+    "replace": "aria-hidden /> Superhost</span>"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 1. Top host on the listing, search filter, wishlist, FAQ and How it works; never Superhost",
+  "e2e": true
+ },
+ {
+  "n": 513,
+  "what": "launch-wording 1: the FAQ asks about Top host and drops the bookings claim",
+  "edits": [
+   {
+    "file": "src/app/faq/page.tsx",
+    "find": "It shows as a gold badge on your profile and listings.' }",
+    "replace": "It shows as a gold badge on your profile and listings, and increases your bookings.' }"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 1. Top host on the listing, search filter, wishlist, FAQ and How it works; never Superhost",
+  "e2e": true
+ },
+ {
+  "n": 514,
+  "what": "launch-wording 1: How it works says Top host",
+  "edits": [
+   {
+    "file": "src/app/how-it-works/page.tsx",
+    "find": "to earn Top host status.",
+    "replace": "to earn Superhost status."
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 1. Top host on the listing, search filter, wishlist, FAQ and How it works; never Superhost",
+  "e2e": true
+ },
+ {
+  "n": 515,
+  "what": "launch-wording 2: checkout names Telecel Cash and AT Money (AirtelTigo)",
+  "edits": [
+   {
+    "file": "src/app/checkout/[id]/CheckoutClient.tsx",
+    "find": "label: 'AT Money (AirtelTigo)' }",
+    "replace": "label: 'AirtelTigo Money' }"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 2. networks: Telecel Cash and AT Money (AirtelTigo) in checkout, payouts, payments, FAQ, How it works and Privacy; they fit at every phone width",
+  "e2e": true
+ },
+ {
+  "n": 516,
+  "what": "launch-wording 2: the payout form names the networks as today",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/payouts/page.tsx",
+    "find": "<option value=\"AIRTELTIGO\">AT Money (AirtelTigo)</option>",
+    "replace": "<option value=\"AIRTELTIGO\">AirtelTigo Money</option>"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 2. networks: Telecel Cash and AT Money (AirtelTigo) in checkout, payouts, payments, FAQ, How it works and Privacy; they fit at every phone width",
+  "e2e": true
+ },
+ {
+  "n": 517,
+  "what": "launch-wording 2: a saved payout method names the network as today",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/payouts/page.tsx",
+    "find": "m.payoutMomoNetwork === 'AIRTELTIGO' ? 'AT Money (AirtelTigo)'",
+    "replace": "m.payoutMomoNetwork === 'AIRTELTIGO' ? 'AirtelTigo Money'"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 2. networks: Telecel Cash and AT Money (AirtelTigo) in checkout, payouts, payments, FAQ, How it works and Privacy; they fit at every phone width",
+  "e2e": true
+ },
+ {
+  "n": 518,
+  "what": "launch-wording 2: the guest's payments name the network as today",
+  "edits": [
+   {
+    "file": "src/app/dashboard/guest/payments/page.tsx",
+    "find": "return 'AT Money (AirtelTigo)'",
+    "replace": "return 'AirtelTigo Money'"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 2. networks: Telecel Cash and AT Money (AirtelTigo) in checkout, payouts, payments, FAQ, How it works and Privacy; they fit at every phone width",
+  "e2e": true
+ },
+ {
+  "n": 519,
+  "what": "launch-wording 2: Privacy names MTN, Telecel, AT (AirtelTigo)",
+  "edits": [
+   {
+    "file": "src/app/privacy/page.tsx",
+    "find": "(MTN, Telecel, AT (AirtelTigo))",
+    "replace": "(MTN, Vodafone, AirtelTigo)"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 2. networks: Telecel Cash and AT Money (AirtelTigo) in checkout, payouts, payments, FAQ, How it works and Privacy; they fit at every phone width",
+  "e2e": true
+ },
+ {
+  "n": 520,
+  "what": "launch-wording 2: the FAQ payments card names the networks as today",
+  "edits": [
+   {
+    "file": "src/app/faq/page.tsx",
+    "find": "desc: 'Pay with MTN MoMo, Telecel Cash, AT Money (AirtelTigo),",
+    "replace": "desc: 'Pay with MTN MoMo, Vodafone Cash, AirtelTigo Money,"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 2. networks: Telecel Cash and AT Money (AirtelTigo) in checkout, payouts, payments, FAQ, How it works and Privacy; they fit at every phone width",
+  "e2e": true
+ },
+ {
+  "n": 521,
+  "what": "launch-wording 5: the FAQ payments answer ends at Paystack",
+  "edits": [
+   {
+    "file": "src/app/faq/page.tsx",
+    "find": "All payments are processed via Paystack.' }",
+    "replace": "All payments are processed via Paystack, Ghana\\'s leading payment gateway.' }"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 5. the FAQ payments answer ends at Paystack; the host sees a booking on a switched-off home as No longer available",
+  "e2e": true
+ },
+ {
+  "n": 522,
+  "what": "launch-wording 5: the host bookings label for a home no longer available",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/bookings/page.tsx",
+    "find": "label: 'No longer available' }",
+    "replace": "label: 'Home switched off' }"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
+  "test": "launch wording 5. the FAQ payments answer ends at Paystack; the host sees a booking on a switched-off home as No longer available",
+  "e2e": true
  }
 ]

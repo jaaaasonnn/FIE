@@ -80,7 +80,7 @@ test.describe('launch wording', () => {
     await page.getByRole('button', { name: 'Filters', exact: true }).filter({ visible: true }).first().click()
     await expect(page.getByLabel('Top host')).toBeVisible()
     await page.goto('/faq')
-    await expect(page.getByText('What is Top host status?')).toBeAttached()
+    await page.getByRole('button', { name: 'What is Top host status?' }).click()
     await expect(page.getByText('It shows as a gold badge on your profile and listings.')).toBeAttached()
     await expect(page.getByText(/increases your bookings/)).toHaveCount(0)
     await page.goto('/how-it-works')
@@ -143,6 +143,7 @@ test.describe('launch wording', () => {
     only()
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/faq')
+    await page.getByRole('button', { name: 'What payment methods are accepted?' }).click()
     await expect(page.getByText('We accept MTN Mobile Money, Telecel Cash, AT Money (AirtelTigo), and Visa/Mastercard debit or credit cards. All payments are processed via Paystack.', { exact: true })).toBeAttached()
     await expect(page.getByText(/leading payment gateway/)).toHaveCount(0)
 
