@@ -74,7 +74,7 @@ const TRUST = [
   {
     icon: CreditCard,
     title: 'MoMo and card payments',
-    desc: 'Pay with MTN MoMo, Vodafone Cash, AirtelTigo Money, or Visa/Mastercard via Paystack.',
+    desc: 'Pay with MTN MoMo, Telecel Cash, AT Money (AirtelTigo), or Visa/Mastercard via Paystack.',
   },
   {
     icon: MessageSquare,
@@ -97,7 +97,7 @@ const FAQS = [
     id: 'payments',
     category: 'Payments',
     questions: [
-      { q: 'What payment methods are accepted?', a: 'We accept MTN Mobile Money, Vodafone Cash, AirtelTigo Money, and Visa/Mastercard debit or credit cards. All payments are processed via Paystack, Ghana\'s leading payment gateway.' },
+      { q: 'What payment methods are accepted?', a: 'We accept MTN Mobile Money, Telecel Cash, AT Money (AirtelTigo), and Visa/Mastercard debit or credit cards. All payments are processed via Paystack.' },
       { q: 'Are my payments safe?', a: 'Yes. Your payment is held by FieGH, not paid straight to the host. For short stays the host is paid 48 hours after check-in. If there is a problem when you arrive, report it from your booking by the end of the day after check-in, and the host is not paid until we have decided.' },
       { q: 'What currencies are accepted?', a: 'Prices are listed in USD and shown in GHS (Ghana Cedis) for reference. The exchange rate updates automatically every 6 hours, and MoMo payments are converted at the current rate.' },
       { q: 'Can I pay in Ghana Cedis?', a: 'Yes. When paying via MoMo, the amount is charged in GHS at the current exchange rate shown at checkout.' },
@@ -136,7 +136,7 @@ const FAQS = [
     category: 'Hosting',
     questions: [
       { q: 'How much does it cost to list on FieGH?', a: `Listing is completely free. FieGH takes a ${COMMISSION_PERCENT} commission from each payout, so you keep ${HOST_KEEPS_PERCENT} of the rent. ${GUEST_FEE_LINE} No listing fees, no subscription.` },
-      { q: 'What is Superhost status?', a: 'Superhost is automatically awarded to hosts with a 4.8+ average rating and at least 10 completed reviews. It shows as a gold badge on your profile and listings, and increases your bookings.' },
+      { q: 'What is Top host status?', a: 'Top host is automatically awarded to hosts with a 4.8+ average rating and at least 10 completed reviews. It shows as a gold badge on your profile and listings.' },
       { q: 'How do I get paid?', a: 'For short stays you get paid 48 hours after the guest checks in, via MTN MoMo (primary) or bank transfer (secondary). For monthly and long-term stays you are paid for the first payment 48 hours after move-in, and for each later month once its rent has been paid and has fallen due. ' + PAYOUTS_NEED_ID + ' You will see your net payout (after the ' + COMMISSION_PERCENT + ' commission) clearly in your dashboard. ' + PAYOUT_IN_CEDIS_LINE },
       { q: 'What if a guest reports a problem with my home?', a: 'You are notified and can reply once, with photos. The payout for that stay waits until our team decides. ' + DECISION_AIM },
       { q: 'What if a guest damages my home?', a: HOST_PROBLEM_ANSWER },

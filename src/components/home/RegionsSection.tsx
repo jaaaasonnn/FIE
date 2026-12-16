@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { fetchRetry } from '@/lib/clientFetch'
 import { useMediaQuery } from '@/lib/useMediaQuery'
+import { shownRegions } from '@/lib/regionTiles'
 
 // Unsplash photo ids, each geotagged to the region it stands for
 const regions = [
@@ -55,11 +56,7 @@ function RegionTile({
         <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>{region.city}</span>
         {/* Reserve the line while counts load so the tiles do not jump */}
         <span style={{ color: 'var(--color-text-secondary)' }}>
-          {counts === null
-            ? ' '
-            : count > 0
-            ? `${count} ${count === 1 ? 'home' : 'homes'}`
-            : 'Coming soon'}
+          {counts === null ? ' ' : `${count} ${count === 1 ? 'home' : 'homes'}`}
         </span>
       </div>
     </Link>
@@ -79,7 +76,12 @@ export function RegionsSection() {
       .catch(() => setCounts({}))
   }, [wide])
 
-  const [lead, ...rest] = regions
+  // While counts load: every region, as before, with a blank line. Once known: only regions with homes
+  // (lib/regionTiles.ts); none, no section; one or two, equal tiles; three or more, the first one leads.
+  const shown = shownRegions(regions, counts)
+  if (shown.length === 0) return null
+  const [lead, ...rest] = shown
+  const equal = shown.length < 3
 
   return (
     <section className="pt-14 md:pt-20" style={{ backgroundColor: 'var(--color-bg)' }}>
@@ -97,8 +99,16 @@ export function RegionsSection() {
           </Link>
         </div>
 
-        {/* Below lg: six equal tiles, two per row.
-            lg and up: Accra leads at full height, then a row of two and a row of three. */}
+        {/* One or two regions with homes: equal tiles, two per row, at every width.
+            Otherwise below lg: equal tiles, two per row; lg and up: the first region leads at full height,
+            then a row of two and a row of up to three. */}
+        {equal ? (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:gap-5">
+            {shown.map((r) => (
+              <RegionTile key={r.name} region={r} counts={counts} sizes="(min-width: 1024px) 600px, 50vw" />
+            ))}
+          </div>
+        ) : (
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-[5fr_7fr] lg:gap-5">
           <RegionTile region={lead} counts={counts} sizes="(min-width: 1024px) 520px, 50vw" lead />
           <div className="contents lg:flex lg:flex-col lg:gap-5">
@@ -107,13 +117,16 @@ export function RegionsSection() {
                 <RegionTile key={r.name} region={r} counts={counts} sizes="(min-width: 1024px) 360px, 50vw" />
               ))}
             </div>
-            <div className="contents lg:grid lg:grid-cols-3 lg:gap-5">
-              {rest.slice(2).map((r) => (
-                <RegionTile key={r.name} region={r} counts={counts} sizes="(min-width: 1024px) 240px, 50vw" />
-              ))}
-            </div>
+            {rest.length > 2 && (
+              <div className="contents lg:grid lg:grid-cols-3 lg:gap-5">
+                {rest.slice(2).map((r) => (
+                  <RegionTile key={r.name} region={r} counts={counts} sizes="(min-width: 1024px) 240px, 50vw" />
+                ))}
+              </div>
+            )}
           </div>
         </div>
+        )}
       </div>
     </section>
   )

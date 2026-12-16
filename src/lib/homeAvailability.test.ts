@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { HOME_UNAVAILABLE, homeUnavailable, withHomeAvailable } from './homeAvailability'
+import { HOME_GONE_REFUNDED, HOME_NO_LONGER_AVAILABLE, HOME_UNAVAILABLE, endedForHomeRefusal, homeUnavailable, withHomeAvailable } from './homeAvailability'
+import { CANCELLED_BY_SYSTEM } from './payDeadline'
 import { payState } from './payDeadline'
 
 // SU7: the rule, and what the booking reads send about it.
@@ -29,5 +30,17 @@ describe('a home that is no longer available', () => {
     // A paid booking is the guest's, whatever happened to the home since
     expect(payState({ status: 'CONFIRMED', paymentStatus: 'PAID', homeAvailable: false })).toBe(null)
     expect(payState({ status: 'CONFIRMED', paymentStatus: 'UNPAID', homeAvailable: true })).toBe('AWAITING_PAYMENT')
+  })
+
+  it('AS39: Pay on a booking ended because its home went says so, with the code; refunded once money arrived', () => {
+    const ended = { status: 'CANCELLED', cancelledBy: CANCELLED_BY_SYSTEM, cancelReason: HOME_UNAVAILABLE }
+    expect(endedForHomeRefusal({ ...ended, hasRefund: false })).toEqual({ error: HOME_NO_LONGER_AVAILABLE, code: HOME_UNAVAILABLE })
+    expect(endedForHomeRefusal({ ...ended, hasRefund: true })).toEqual({ error: HOME_GONE_REFUNDED, code: HOME_UNAVAILABLE })
+    // Ended for any other reason, or by a person, or not ended: not this rule
+    expect(endedForHomeRefusal({ ...ended, cancelReason: 'UNPAID_EXPIRED', hasRefund: false })).toBe(null)
+    expect(endedForHomeRefusal({ ...ended, cancelReason: 'NO_HOST_RESPONSE', hasRefund: false })).toBe(null)
+    expect(endedForHomeRefusal({ ...ended, cancelledBy: 'GUEST', hasRefund: true })).toBe(null)
+    expect(endedForHomeRefusal({ status: 'CONFIRMED', cancelledBy: null, cancelReason: null, hasRefund: false })).toBe(null)
+    expect(endedForHomeRefusal({ ...ended, status: 'DECLINED', hasRefund: false })).toBe(null)
   })
 })

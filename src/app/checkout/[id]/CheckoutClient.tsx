@@ -57,8 +57,8 @@ type BookingData = {
 
 const MOMO_NETWORKS = [
   { id: 'MTN',       label: 'MTN Mobile Money' },
-  { id: 'VODAFONE',  label: 'Vodafone Cash' },
-  { id: 'AIRTELTIGO', label: 'AirtelTigo Money' },
+  { id: 'VODAFONE',  label: 'Telecel Cash' },
+  { id: 'AIRTELTIGO', label: 'AT Money (AirtelTigo)' },
 ]
 
 type Notice = { title: string; body: string; retry?: boolean }

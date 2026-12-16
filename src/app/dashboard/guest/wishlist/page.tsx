@@ -263,7 +263,7 @@ export default function WishlistPage() {
                         )}
                       </div>
                       {listing.superhost && (
-                        <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: '#FBE8BB', color: '#92400E' }}><Star size={10} className="fill-current" aria-hidden /> Superhost</span>
+                        <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: '#FBE8BB', color: '#92400E' }}><Star size={10} className="fill-current" aria-hidden /> Top host</span>
                       )}
                     </div>
                   </div>

@@ -61,8 +61,8 @@ const STATUS_UI: Record<string, { bg: string; color: string; label: string; icon
 function methodLabel(p: ApiPayout): string {
   if (p.method === 'MOMO') {
     if (p.momoNetwork === 'MTN') return 'MTN MoMo'
-    if (p.momoNetwork === 'VODAFONE') return 'Vodafone Cash'
-    if (p.momoNetwork === 'AIRTELTIGO') return 'AirtelTigo Money'
+    if (p.momoNetwork === 'VODAFONE') return 'Telecel Cash'
+    if (p.momoNetwork === 'AIRTELTIGO') return 'AT Money (AirtelTigo)'
     return 'Mobile Money'
   }
   if (p.method === 'BANK_TRANSFER') return p.bankName ? `Bank: ${p.bankName}` : 'Bank Transfer'
@@ -72,8 +72,8 @@ function methodLabel(p: ApiPayout): string {
 function savedMethodLabel(m: SavedPayoutMethod): string {
   if (m.payoutMethod === 'MOMO') {
     const network = m.payoutMomoNetwork === 'MTN' ? 'MTN Mobile Money'
-      : m.payoutMomoNetwork === 'VODAFONE' ? 'Vodafone Cash'
-      : m.payoutMomoNetwork === 'AIRTELTIGO' ? 'AirtelTigo Money' : 'Mobile Money'
+      : m.payoutMomoNetwork === 'VODAFONE' ? 'Telecel Cash'
+      : m.payoutMomoNetwork === 'AIRTELTIGO' ? 'AT Money (AirtelTigo)' : 'Mobile Money'
     return `${network} · ${m.payoutMomoNumber ?? ''}`
   }
   if (m.payoutMethod === 'BANK_TRANSFER') {
@@ -373,8 +373,8 @@ export default function HostPayoutsPage() {
                         className="w-full p-3 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-amber-400">
                         <option value="">Select MoMo Network</option>
                         <option value="MTN">MTN Mobile Money</option>
-                        <option value="VODAFONE">Vodafone Cash</option>
-                        <option value="AIRTELTIGO">AirtelTigo Money</option>
+                        <option value="VODAFONE">Telecel Cash</option>
+                        <option value="AIRTELTIGO">AT Money (AirtelTigo)</option>
                       </select>
                       <input aria-label="Mobile money number" value={momoNumber} onChange={(e) => setMomoNumber(e.target.value)}
                         placeholder="MoMo number (e.g. 0241234567)"

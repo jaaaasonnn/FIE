@@ -58,7 +58,7 @@ export function HostIdBadge({ host = true }: { host?: boolean }) {
 export function SuperhostBadge() {
   return (
     <Badge variant="accent">
-      <Star size={11} className="fill-current" aria-hidden /> Superhost
+      <Star size={11} className="fill-current" aria-hidden /> Top host
     </Badge>
   )
 }

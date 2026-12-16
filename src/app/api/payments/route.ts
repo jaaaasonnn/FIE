@@ -12,7 +12,7 @@ import type { Payment } from '@prisma/client'
 import { awaitPage, claimPaymentSlot, closeOpenPayment, reusable } from '@/lib/openPayment'
 import { fetchCharge, settlePayment } from '@/lib/paymentSettle'
 import { OutboundTimeoutError, PAYSTACK_NOT_ANSWERING, READ_TIMEOUT_MS, sendOnce } from '@/lib/outbound'
-import { HOME_NO_LONGER_AVAILABLE, HOME_UNAVAILABLE, homeUnavailable } from '@/lib/homeAvailability'
+import { HOME_NO_LONGER_AVAILABLE, HOME_UNAVAILABLE, endedForHomeRefusal, homeUnavailable } from '@/lib/homeAvailability'
 import { NO_EXCHANGE_RATE, NO_RATE_TO_CHARGE, rateInForce } from '@/lib/exchangeRateShared'
 import { reportNoRate } from '@/lib/noRateAlert'
 
@@ -133,7 +133,7 @@ export async function POST(req: Request) {
     const [booking, rateRow] = await Promise.all([
       db.booking.findUnique({
         where: { id: bookingId },
-        include: { guest: true, listing: true, host: { select: { suspendedAt: true } }, instalments: { orderBy: { sequence: 'asc' } } },
+        include: { guest: true, listing: true, host: { select: { suspendedAt: true } }, instalments: { orderBy: { sequence: 'asc' } }, refund: { select: { id: true } } },
       }),
       db.exchangeRate.findFirst({ orderBy: { updatedAt: 'desc' } }),
     ])
@@ -167,7 +167,10 @@ export async function POST(req: Request) {
       const refusal = laterInstalmentRefusal({ instalment: instalment!, instalments: booking.instalments, booking })
       if (refusal) return NextResponse.json({ error: refusal }, { status: 409 })
     } else {
-      // The booking's own first payment: these checks are as they were before instalments
+      // The booking's own first payment: these checks are as they were before instalments.
+      // First, a booking the system ended because its home went (AS39): said as that, paid or not
+      const homeGone = endedForHomeRefusal({ ...booking, hasRefund: booking.refund !== null })
+      if (homeGone) return NextResponse.json(homeGone, { status: 409 })
       if (booking.paymentStatus === 'PAID') {
         return NextResponse.json({ error: 'Booking already paid' }, { status: 400 })
       }

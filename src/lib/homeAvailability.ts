@@ -26,6 +26,22 @@ export const HOME_NO_LONGER_AVAILABLE = 'This home is no longer available. You h
 /** What the guest is told when their money arrived after the home went, and is being refunded */
 export const HOME_GONE_REFUNDED = 'The home became unavailable before your payment arrived, so it is being refunded in full. Refunds can take several working days to arrive.'
 
+/**
+ * AS39: Pay on a booking the system already ended because its home went (expire-bookings, or money that
+ * landed after: paymentSettle.ts). The guest is told the home is gone, not that the booking was not paid
+ * in time: the sentence they would have had a moment earlier, or, once their money arrived and a refund
+ * is recorded, that it is being refunded. Null for any other booking.
+ */
+export function endedForHomeRefusal(b: {
+  status: string
+  cancelledBy?: string | null
+  cancelReason?: string | null
+  hasRefund: boolean
+}): { error: string; code: typeof HOME_UNAVAILABLE } | null {
+  if (b.status !== 'CANCELLED' || b.cancelledBy !== 'SYSTEM' || b.cancelReason !== HOME_UNAVAILABLE) return null
+  return { error: b.hasRefund ? HOME_GONE_REFUNDED : HOME_NO_LONGER_AVAILABLE, code: HOME_UNAVAILABLE }
+}
+
 /** What the host is told when they try to accept a request on such a home */
 export const SWITCH_ON_BEFORE_ACCEPTING = 'Switch this home back on before accepting requests for it.'
 

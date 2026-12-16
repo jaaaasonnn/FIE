@@ -71,7 +71,7 @@ export const AMENITIES_LIST = [
   'Gym', 'Garden', 'Boys Quarters', 'Pet Friendly', 'Wheelchair Accessible',
 ]
 
-export const MOMO_NETWORKS = ['MTN', 'Vodafone', 'AirtelTigo']
+export const MOMO_NETWORKS = ['MTN', 'Telecel', 'AT (AirtelTigo)']
 
 export const RENTAL_MODES = {
   SHORT_STAY: { label: 'Short Stay', desc: 'Nightly or weekly' },

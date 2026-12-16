@@ -312,10 +312,11 @@ test.describe('races: a home switched off while the guest pays (SU7)', () => {
       ])
       expect(off.status, `round ${round}`).toBe(200)
       const ended = await db.booking.findUniqueOrThrow({ where: { id }, select: { status: true, cancelledBy: true, cancelReason: true } })
-      if (pay.status === 409 && pay.json.code === undefined && ended.status === 'CANCELLED') {
-        // An expiry run started by another test (it works on every booking, AS39) ended the booking between the
-        // switch-off and Pay: Pay is refused as for any ended booking, and nothing reaches Paystack either way
+      if (pay.status === 409 && ended.status === 'CANCELLED') {
+        // An expiry run started by another test (it works on every booking) ended the booking between the
+        // switch-off and Pay: since AS39 Pay says the home is gone, with its code, and nothing reaches Paystack
         expect(ended, `round ${round}`).toMatchObject({ cancelledBy: 'SYSTEM', cancelReason: 'HOME_UNAVAILABLE' })
+        expect(pay.json, `round ${round}`).toMatchObject({ code: 'HOME_UNAVAILABLE', error: 'This home is no longer available. You have not been charged.' })
         expect(await fakes.tx(id), `round ${round}: nothing reached Paystack`).toHaveLength(0)
         outcomes.endedFirst++
       } else if (pay.status === 409) {

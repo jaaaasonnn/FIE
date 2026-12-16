@@ -36,8 +36,8 @@ const STATUS_UI: Record<string, { icon: React.ReactNode; bg: string; color: stri
 function methodLabel(method: string, momoNetwork: string | null): string {
   if (method === 'MOMO') {
     if (momoNetwork === 'MTN') return 'MTN MoMo'
-    if (momoNetwork === 'VODAFONE') return 'Vodafone Cash'
-    if (momoNetwork === 'AIRTELTIGO') return 'AirtelTigo Money'
+    if (momoNetwork === 'VODAFONE') return 'Telecel Cash'
+    if (momoNetwork === 'AIRTELTIGO') return 'AT Money (AirtelTigo)'
     return 'Mobile Money'
   }
   if (method === 'CARD') return 'Visa Card'

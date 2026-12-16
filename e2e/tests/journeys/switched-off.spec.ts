@@ -125,6 +125,39 @@ test.describe('a home switched off while a guest still has an old page', () => {
     await expectInvariants()
   })
 
+  test('AS39: Pay after the expiry job ended the booking says the home is gone; once money arrived, that it is being refunded', async ({ world }) => {
+    const host = await world.host()
+    const guest = await world.guest()
+
+    // Unpaid: switched off, the job ends it, then Pay
+    const home = await world.listing(host)
+    const unpaid = await world.mustBook(guest, home.id)
+    expect((await host.call('DELETE', `/api/listings/${home.id}`)).status).toBe(200)
+    expect((await cron('expire-bookings')).status).toBe(200)
+    expect(await db.booking.findUniqueOrThrow({ where: { id: unpaid } })).toMatchObject({ status: 'CANCELLED', cancelledBy: 'SYSTEM', cancelReason: 'HOME_UNAVAILABLE' })
+    const pay = await world.startPayment(guest, unpaid)
+    expect(pay.status).toBe(409)
+    expect(pay.json).toEqual({ error: 'This home is no longer available. You have not been charged.', code: 'HOME_UNAVAILABLE' })
+    expect(await fakes.tx(unpaid)).toHaveLength(0)
+
+    // Paid on a page handed out before the switch-off: the money is refunded and the booking ends; Pay again
+    const second = await world.listing(host)
+    const paid = await world.mustBook(guest, second.id)
+    const opened = await world.startPayment(guest, paid)
+    expect(opened.status).toBe(200)
+    expect((await host.call('DELETE', `/api/listings/${second.id}`)).status).toBe(200)
+    await fakes.setTx(opened.reference!, { status: 'success', webhook: 'none' })
+    await world.verify(guest, opened.reference!)
+    const ended = await db.booking.findUniqueOrThrow({ where: { id: paid }, include: { refund: true } })
+    expect(ended).toMatchObject({ status: 'CANCELLED', paymentStatus: 'PAID', cancelledBy: 'SYSTEM', cancelReason: 'HOME_UNAVAILABLE' })
+    expect(ended.refund?.reason).toBe('LATE_PAYMENT')
+    const again = await world.startPayment(guest, paid)
+    expect(again.status).toBe(409)
+    expect(again.json).toEqual({ error: 'The home became unavailable before your payment arrived, so it is being refunded in full. Refunds can take several working days to arrive.', code: 'HOME_UNAVAILABLE' })
+    expect(await fakes.tx(paid)).toHaveLength(1)
+    await expectInvariants()
+  })
+
   test('a booking whose host is suspended cannot be paid for either (SU7)', async ({ world }) => {
     const host = await world.host()
     const guest = await world.guest()

@@ -50,7 +50,7 @@ export function FilterPanel({ filters, setFilters }: { filters: SearchFilters; s
         {[
           { key: 'checked',       label: CHECK_FILTER_LABEL, checked: filters.checked },
           { key: 'hostIdChecked', label: HOST_ID_BADGE,      checked: filters.hostIdChecked },
-          { key: 'superhost', label: 'Superhost', checked: filters.superhost },
+          { key: 'superhost', label: 'Top host', checked: filters.superhost },
         ].map(({ key, label, checked }) => (
           <label key={key} className="flex items-center gap-1.5 text-xs cursor-pointer"
             style={{ color: 'var(--color-text-secondary)' }}>

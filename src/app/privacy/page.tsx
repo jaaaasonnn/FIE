@@ -34,7 +34,7 @@ export default function PrivacyPage() {
             },
             {
               title: '4. Payment Data',
-              body: 'Payment processing is handled by Paystack and mobile money operators (MTN, Vodafone, AirtelTigo). FieGH does not store raw card numbers. We store transaction references, amounts, and status for bookkeeping and dispute resolution.'
+              body: 'Payment processing is handled by Paystack and mobile money operators (MTN, Telecel, AT (AirtelTigo)). FieGH does not store raw card numbers. We store transaction references, amounts, and status for bookkeeping and dispute resolution.'
             },
             {
               title: '5. Sharing Your Information',

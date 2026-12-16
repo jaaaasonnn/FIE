@@ -15,7 +15,7 @@ const guestSteps: Step[] = [
   { icon: Search, title: 'Browse & filter', desc: 'Search by rental mode (short stay, monthly, long-term), region, price, and amenities. Every listing clearly shows pricing and terms upfront.' },
   { icon: ClipboardList, title: 'Review the listing', desc: 'Read the full description, house rules, cancellation policy, and for permanent rentals, the advance payment requirement. No surprises.' },
   { icon: MessageSquare, title: 'Message the host', desc: 'Chat with the host directly in-app before booking. Ask questions, confirm details, get the welcome message.' },
-  { icon: CalendarDays, title: 'Book & pay', desc: 'Submit your booking and pay via MTN MoMo, Vodafone Cash, AirtelTigo, or card. Your payment is held by FieGH. For short stays the host is paid 48 hours after check-in.' },
+  { icon: CalendarDays, title: 'Book & pay', desc: 'Submit your booking and pay via MTN MoMo, Telecel Cash, AT Money (AirtelTigo), or card. Your payment is held by FieGH. For short stays the host is paid 48 hours after check-in.' },
   { icon: Key, title: 'Move in', desc: 'After confirmation, you get the full property address and host contact. If the property doesn\'t match, report a problem from your booking by the end of the day after check-in.' },
   { icon: Star, title: 'Review your stay', desc: 'After check-out, rate your experience. Reviews build trust across the FieGH community.' },
 ]
@@ -26,7 +26,7 @@ const hostSteps: Step[] = [
   { icon: SlidersHorizontal, title: 'Set your preferences', desc: 'Enable Instant Book for auto-confirmations, or choose Request to Book to approve guests manually. Set your cancellation policy and damage deposit.' },
   { icon: Bell, title: 'Receive bookings', desc: 'Get notified via SMS and in-app when a booking request arrives. For long-term rentals, the tenant pays the advance up front and then monthly.' },
   { icon: Wallet, title: 'Get paid', desc: 'For short stays, you are paid 48 hours after guest check-in via MTN MoMo or bank transfer, minus the ' + COMMISSION_PERCENT + ' platform commission. Monthly and long-term stays are paid out month by month as the rent comes in. ' + PAYOUTS_NEED_ID + ' If the guest reports a problem, the payout waits for our decision.' },
-  { icon: BarChart3, title: 'Manage & grow', desc: 'Track bookings, earnings, and reviews from your host dashboard. Hit 4.8+ rating with 10+ reviews to earn Superhost status.' },
+  { icon: BarChart3, title: 'Manage & grow', desc: 'Track bookings, earnings, and reviews from your host dashboard. Hit 4.8+ rating with 10+ reviews to earn Top host status.' },
 ]
 
 const fees = [
