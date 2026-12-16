@@ -327,7 +327,10 @@ describe('site copy', () => {
     expect(read('app/dashboard/host/HostDashboardClient.tsx')).toContain('monthEarnings(bookings)')
     expect(read('lib/hostEarnings.ts')).toContain('hostShare(b.subtotal, refunded)')
     expect(read('lib/hostEarnings.ts')).not.toMatch(/PLATFORM_COMMISSION|0\.\d/)
-    expect(read('app/dashboard/host/bookings/page.tsx')).toContain('hostShare(b.subtotal)')
+    // The host bookings page says what the payout code does (lib/hostEarningLine.ts): the share after any stay refund
+    expect(read('app/dashboard/host/bookings/page.tsx')).toContain('hostEarningLine(b)')
+    expect(read('lib/hostEarningLine.ts')).toContain('hostShare(b.subtotal, stayRefund)')
+    expect(read('lib/hostEarningLine.ts')).not.toMatch(/PLATFORM_COMMISSION|0\.\d/)
     expect(read('app/listings/[id]/ListingClient.tsx')).toContain('calculateFees(basePrice).serviceFee')
   })
 
