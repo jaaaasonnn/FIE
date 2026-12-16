@@ -5779,7 +5779,7 @@
    }
   ],
   "testFile": "src/lib/ratings.test.ts",
-  "test": "hostAvgRating leaves homes with no reviews out of the average (they are not 0)"
+  "test": "hostAvgRating leaves homes with no reviews out of the average, rather than counting them as 0"
  },
  {
   "n": 475,

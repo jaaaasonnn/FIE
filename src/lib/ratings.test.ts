@@ -21,7 +21,7 @@ describe('ratingText', () => {
 })
 
 describe('hostAvgRating', () => {
-  it('leaves homes with no reviews out of the average (they are not 0)', () => {
+  it('leaves homes with no reviews out of the average, rather than counting them as 0', () => {
     // The beta walkthrough: one reviewed home among several new ones showed 0.8
     const listings = [
       { avgRating: 4.67, reviewCount: 6 },
