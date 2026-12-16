@@ -1,5 +1,11 @@
 # End-to-end test report
 
+## beta-fixes: Firefox did not run (2026-12-16, branch `beta-fixes`, at `35bf8c0`)
+
+Firefox did not run for beta-fixes: Playwright 1.64.0's Firefox (firefox-1555) won't launch on macOS 27.3 ("Could not find profile folder"). Reinstalling it with `--force` did not help. Last green Firefox run: the messages-fix full set (`mf-final`) on 13 December. All other set-ups ran (results: `e2e/.reports/bf-final/`).
+
+Cause: Playwright issue #42768 (macOS 27 privacy protection on ~/Library/Application Support/Firefox); fixed in Playwright 1.65.0+ (Firefox 158+); upgrade planned on its own branch.
+
 ## messages-fix: AS45, an open conversation on a phone wider than the screen (2026-12-14, branch `messages-fix`, at `a1ca9b7`, not merged, not pushed)
 
 Fix `b8e3d47`; `a1ca9b7` points proof 446 at the iPhone set-up. **Clean: 0 failed, 0 flaky** in every suite.
