@@ -1,5 +1,32 @@
 # End-to-end test report
 
+## launch-wording: owner-approved wording, AS39, region tiles (2026-12-16, branch `launch-wording`, at `29e1c6f`, not merged, not pushed)
+
+Code `b3beb1b`, proofs `29e1c6f`. Wording only, as approved: "Superhost" reads "Top host" wherever it is seen (badge, FAQ question and answer without the bookings claim, How it works, filter label, wishlist badge); the networks read "Telecel Cash" and "AT Money (AirtelTigo)" (checkout, payouts, payments, FAQ, How it works; Privacy "MTN, Telecel, AT (AirtelTigo)"); the FAQ payments answer ends at "All payments are processed via Paystack."; the host's bookings say "No longer available" for `HOME_UNAVAILABLE`. Database fields, `?superhost=`, the network ids (`VODAFONE`, `AIRTELTIGO`, `VOD`, `ATL`) and the fake Paystack's list are unchanged. AS39 fixed (FINDINGS). The desktop home's region tiles leave out a region with no homes once the counts are known: none left, no section (a failed count request too, so "Coming soon" no longer appears); one or two, equal tiles in the two-column grid; three or more, the tall tile on the first region with homes. While the counts load, the blank line as before.
+
+**Firefox did not run**: Playwright 1.64.0's Firefox will not launch on macOS 27.3 (see beta-fixes below). Every other set-up ran.
+
+`e2e/.reports/lw-final/` (`done.txt`), mains power, `caffeinate`, `next dev` off, each suite on its own clean stack. The first run stopped during contention when the session ended (test 1 of 5 had passed); contention and everything after it ran again from a clean stack (`rest.sh`).
+
+| Check | Result |
+|---|---|
+| Lint, type check | pass (0 errors, 38 warnings, none new) |
+| `npm run test:tz` | **1,799 of 1,799** in each of the six time zones |
+| Proof runner's own test | pass |
+| Money rules | clean before and after |
+| Chromium (3 shards) | **333 passed**, 52 skipped, 0 failed, 0 flaky |
+| Chaos | **19 passed** |
+| WebKit, tablet, iPhone, Android (3 shards) | **503 passed**, 145 skipped, 0 failed, 0 flaky |
+| Contention | **5 passed** (realistic: 100 and 200 booked, 0 busy; stress: 7.0% and 40.5% busy, nothing booked twice; same dates: one booking a round) |
+| Removal proofs | **496 of 496 hold** (1-446, 473-522; 502-522 new) |
+| AS19 retries | none |
+
+**Text fit**: the longer "AT Money (AirtelTigo)" fits at 320, 360, 390 and 430 px in checkout, payouts (the select and the saved method) and payments (`journeys/launch-wording.spec.ts`, the phone fit audit at each width). Layout shift on the desktop home at 1280 px is the AS37 header shift (0.0022) with real counts, one region and none: the tiles add none. Accessibility: 0.
+
+**Page sizes**: desktop search **649.685 KB** (665,277 bytes; **0.315 KB, 323 bytes, of room** under 650 KB); `main` 649.678 KB: the commit-hash chunk (AS21) and the search page's chunk ("Top host" compresses a few bytes worse than "Superhost"; accepted by the owner). Largest phone page home 253.590 KB (cap 350). Desktop: home 244.790, listing 223.133, checkout 202.658, guest dashboard 221.356, host dashboard 216.306, admin 208.545. Phone: search 215.181, listing 231.933, checkout 211.458, guest dashboard 230.156, host dashboard 225.105, admin 217.345.
+
+**Pictures** against a clean build of `main` (`8c4926f`), same Manrope files (md5 `e9921bbd…` both): 17 of 72 changed, all intended: FAQ (Chromium 320, 390, 430, 1280; iPhone; Android), How it works (Chromium 320, 390, 430, 1280; iPhone; Android: the network names and "Top host"; at 430 and 1280 px one more line), Privacy (Chromium 320, 1280; iPhone; Android), the desktop home (two regions with homes, equal tiles, 20 px shorter). Privacy at 390 and 430 px is identical because the fixed bottom bar covers the changed line in a full-page picture; the words are checked by the launch-wording test. One more on the retry only: Chromium search at 320 px, 660 pixels at the edges of the see-through "Short Stay" pills and the Map button, not on the first attempt: drawing noise, not taken. Checkout and payouts are not in the picture set; their wording is checked by test. Messages pictures identical. Baselines retaken for the 17 only: `e2e/.reports/stage4-shots/lw-baseline/`.
+
 ## beta-fixes: Firefox did not run (2026-12-16, branch `beta-fixes`, at `35bf8c0`)
 
 Firefox did not run for beta-fixes: Playwright 1.64.0's Firefox (firefox-1555) won't launch on macOS 27.3 ("Could not find profile folder"). Reinstalling it with `--force` did not help. Last green Firefox run: the messages-fix full set (`mf-final`) on 13 December. All other set-ups ran (results: `e2e/.reports/bf-final/`).
