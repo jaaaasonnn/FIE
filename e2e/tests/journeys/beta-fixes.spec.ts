@@ -107,6 +107,16 @@ test.describe('beta walkthrough fixes', () => {
       await expect(page.getByText('Total due now')).toHaveCount(0)
       if (width < 768) expect(await audit(page, `${width}px guest dashboard`)).toEqual([])
     }
+    // Once Paystack has returned the money, as refunds.ts leaves it: still what was paid, never due
+    await db.booking.update({ where: { id }, data: { paymentStatus: 'PARTIALLY_REFUNDED' } })
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/dashboard/guest')
+      const card = page.locator('div.soft-panel.overflow-hidden', { hasText: home.title }).filter({ hasText: '$45.00' })
+      await expect(card).toContainText('Total paid')
+      await expect(card).toContainText('$90.00')
+      await expect(page.getByText('Total due now')).toHaveCount(0)
+    }
     await page.setViewportSize({ width: 390, height: 900 })
     await page.goto(`/bookings/${id}`)
     await expect(page.getByText('Total paid', { exact: true })).toBeVisible()

@@ -6096,7 +6096,7 @@
    {
     "file": "src/components/messages/MessagesInbox.tsx",
     "find": "    if (onPhone()) {\n      const box = end.parentElement",
-    "replace": "    if (false) {\n      const box = end.parentElement"
+    "replace": "    if (onPhone() && !onPhone()) {\n      const box = end.parentElement"
    }
   ],
   "testFile": "e2e/tests/layout/messages-send.spec.ts",
