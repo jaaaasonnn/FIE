@@ -79,6 +79,10 @@ for (const [name, where] of Object.entries(PAGES)) {
       await signIn(guest)
       await page.goto(where.path(id))
       await expect(where.payNow(page).filter({ visible: true }).first()).toBeVisible()
+      // Let the page finish starting first. Checkout asks for the session and the rate in the browser; an
+      // answer that lands after the clock has moved redraws it, and any redraw shows the time as passed
+      // (correct: it is worked out on every draw), so the hidden tab would seem to update by itself (AS46)
+      await page.waitForLoadState('networkidle')
 
       // The tab goes to the background, and its timers stop (as a phone's do when it sleeps): the clock is
       // paused and then set past the pay-by time, which moves Date on without running any timer
