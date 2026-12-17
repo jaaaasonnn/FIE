@@ -20,6 +20,7 @@ import type { ScheduleInstalment } from '@/components/booking/RentSchedule'
 import { fetchRetry, isLoadFailure } from '@/lib/clientFetch'
 import { LoadFailed } from '@/components/ui/LoadFailed'
 import { useHydrated } from '@/lib/useHydrated'
+import { usePayByTick } from '@/lib/usePayByTick'
 import Image from 'next/image'
 import { HOME_GONE_REFUNDED, HOME_NO_LONGER_AVAILABLE } from '@/lib/homeAvailability'
 
@@ -202,6 +203,12 @@ function CheckoutPageInner({ initial }: { initial: CheckoutInitial }) {
   // load, so the result is read once when the state is created.
   const [error,       setError]       = useState(() => paymentReturnError(searchParams.get('payment')))
   const [success,     setSuccess]     = useState(() => searchParams.get('payment') === 'success' || !!first?.success)
+  // The booking's first payment cannot be started once its time to pay has passed: drawn again at that
+  // moment, and when the tab is shown again, so the form gives way to the notice without a reload
+  const payingBooking = !!booking && !instalmentId && !success && booking.paymentStatus === 'UNPAID'
+  usePayByTick(payingBooking ? booking.payBy : null)
+  const windowPassed = payingBooking && payState(booking) === 'PAY_WINDOW_PASSED'
+  const shownNotice: Notice | null = notice ?? (windowPassed ? { title: 'The time to pay has passed', body: PAY_WINDOW_PASSED } : null)
 
   // ── The booking: sent with the page by the server, or fetched here ──
   // The first time, the server's answer is already in the state above. A
@@ -312,7 +319,7 @@ function CheckoutPageInner({ initial }: { initial: CheckoutInitial }) {
   if (dataLoading) return <CheckoutLoading />
 
   // ── Not payable right now: waiting for the host, still processing, expired ──
-  if (notice) {
+  if (shownNotice) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: 'var(--color-bg)' }}>
         <div className="max-w-md w-full text-center">
@@ -320,13 +327,13 @@ function CheckoutPageInner({ initial }: { initial: CheckoutInitial }) {
             style={{ backgroundColor: '#FEF3C7' }}>
             <Clock size={36} aria-hidden style={{ color: '#92400E' }} />
           </div>
-          <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text-primary)' }}>{notice.title}</h2>
-          <p className="mb-6 text-sm" style={{ color: 'var(--color-text-secondary)' }}>{notice.body}</p>
+          <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text-primary)' }}>{shownNotice.title}</h2>
+          <p className="mb-6 text-sm" style={{ color: 'var(--color-text-secondary)' }}>{shownNotice.body}</p>
           <div className="flex flex-col gap-3">
-            {notice.retry && (
+            {shownNotice.retry && (
               <Button size="lg" className="w-full" onClick={() => window.location.reload()}>Check again</Button>
             )}
-            <Button variant={notice.retry ? 'outline' : undefined} size="lg" className="w-full"
+            <Button variant={shownNotice.retry ? 'outline' : undefined} size="lg" className="w-full"
               onClick={() => router.push('/dashboard/guest')}>
               View my bookings
             </Button>

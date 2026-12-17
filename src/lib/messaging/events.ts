@@ -15,6 +15,7 @@ import { removalReasonText } from '@/lib/listingCheckRules'
 import { HOST_ID_SELECT, hostIdApproved } from '@/lib/hostId'
 import type { Audience, EventName, Facts } from '@/lib/messaging/templates'
 import { HOME_UNAVAILABLE } from '@/lib/homeAvailability'
+import { wasAcceptedRequest } from '@/lib/payDeadline'
 
 /** The IDs each event is raised with. */
 export type EventIds = {
@@ -152,6 +153,8 @@ async function booking(bookingId: string): Promise<Loaded | null> {
       refundId: b.refund?.id,
       expiredFor: b.cancelReason === HOME_UNAVAILABLE ? 'HOME_UNAVAILABLE' : b.cancelReason === 'NO_HOST_RESPONSE' ? 'NO_HOST_RESPONSE' : 'UNPAID_EXPIRED',
       homeGone: b.cancelReason !== HOME_UNAVAILABLE ? null : b.host.suspendedAt ? 'HOST_SUSPENDED' : 'SWITCHED_OFF',
+      // A request the host accepted, or an instant booking (lib/payDeadline.ts): the host's expiry messages differ
+      acceptedRequest: wasAcceptedRequest(b),
       payoutUsd,
       payoutPesewas,
     },

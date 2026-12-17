@@ -6448,5 +6448,119 @@
   "testFile": "e2e/tests/journeys/launch-wording.spec.ts",
   "test": "launch wording 5. the FAQ payments answer ends at Paystack; the host sees a booking on a switched-off home as No longer available",
   "e2e": true
+ },
+ {
+  "n": 523,
+  "what": "expiry-emails: the host of an expired unpaid booking is told at all (both kinds of host piece)",
+  "edits": [
+   {
+    "file": "src/lib/messaging/templates.ts",
+    "find": "? {\n                to: 'host',\n                email: {\n                  subject: `${guestsRequest(f)}",
+    "replace": "? {\n                to: 'user',\n                email: {\n                  subject: `${guestsRequest(f)}"
+   },
+   {
+    "file": "src/lib/messaging/templates.ts",
+    "find": ": {\n                to: 'host',\n                inApp: { title: 'An unpaid booking expired'",
+    "replace": ": {\n                to: 'user',\n                inApp: { title: 'An unpaid booking expired'"
+   }
+  ],
+  "testFile": "src/lib/messaging/messaging.test.ts",
+  "test": "an unpaid booking that expired an instant booking: the guest gets the email and in-app notice as before, the host the in-app notice only"
+ },
+ {
+  "n": 524,
+  "what": "expiry-emails: the host of an instant booking gets the in-app notice only, no email",
+  "edits": [
+   {
+    "file": "src/lib/messaging/templates.ts",
+    "find": ": {\n                to: 'host',\n                inApp: { title: 'An unpaid booking expired'",
+    "replace": ": {\n                to: 'host',\n                email: { subject: 'An unpaid booking expired', lines: [hello(f.hostName)], link: hostBookingsLink },\n                inApp: { title: 'An unpaid booking expired'"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/expiry-messages.spec.ts",
+  "test": "an instant booking: the guest is told as before, the host in the app only",
+  "e2e": true
+ },
+ {
+  "n": 525,
+  "what": "expiry-emails: wasAcceptedRequest tells a request accepted at once (payBy 24 hours on) from an instant booking",
+  "edits": [
+   {
+    "file": "src/lib/payDeadline.ts",
+    "find": "return held > INSTANT_PAY_WINDOW_MS + ACCEPTED_REQUEST_SLACK_MS",
+    "replace": "return held > ACCEPTED_PAY_WINDOW_MS + ACCEPTED_REQUEST_SLACK_MS"
+   }
+  ],
+  "testFile": "src/lib/wasAcceptedRequest.test.ts",
+  "test": "wasAcceptedRequest a request accepted at once is an accepted request: its payBy is 24 hours on"
+ },
+ {
+  "n": 526,
+  "what": "expiry-emails: the dedupe key makes a second expiry run write nothing",
+  "edits": [
+   {
+    "file": "src/lib/messaging/notify.ts",
+    "find": "const key = (who: string, channel: string) => `${event}:${loaded.key}:${who}:${channel}`",
+    "replace": "const key = (who: string, channel: string) => `${event}:${loaded.key}:${who}:${channel}:${Math.random()}`"
+   }
+  ],
+  "testFile": "src/lib/messaging/messaging.test.ts",
+  "test": "an unpaid booking that expired INSTANT: raised a second time (the job run again), it writes nothing"
+ },
+ {
+  "n": 527,
+  "what": "expiry-emails: the guest dashboard redraws when a pay-by time passes (usePayByTick)",
+  "edits": [
+   {
+    "file": "src/app/dashboard/guest/GuestDashboardClient.tsx",
+    "find": "usePayByTick(bookings.filter((b) => b.paymentStatus === 'UNPAID').map((b) => b.payBy))",
+    "replace": "void usePayByTick"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/pay-by-passes.spec.ts",
+  "test": "the guest dashboard: Pay now goes when the time to pay passes, with no reload",
+  "e2e": true
+ },
+ {
+  "n": 528,
+  "what": "expiry-emails: the booking page redraws when its pay-by time passes (usePayByTick)",
+  "edits": [
+   {
+    "file": "src/app/bookings/[id]/BookingPageClient.tsx",
+    "find": "usePayByTick(booking?.paymentStatus === 'UNPAID' ? booking.payBy : null)",
+    "replace": "void usePayByTick"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/pay-by-passes.spec.ts",
+  "test": "the booking page: Pay now goes when the time to pay passes, with no reload",
+  "e2e": true
+ },
+ {
+  "n": 529,
+  "what": "expiry-emails: checkout redraws when its pay-by time passes (usePayByTick)",
+  "edits": [
+   {
+    "file": "src/app/checkout/[id]/CheckoutClient.tsx",
+    "find": "usePayByTick(payingBooking ? booking.payBy : null)",
+    "replace": "void usePayByTick"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/pay-by-passes.spec.ts",
+  "test": "checkout: Pay now goes when the time to pay passes, with no reload",
+  "e2e": true
+ },
+ {
+  "n": 530,
+  "what": "expiry-emails: usePayByTick redraws when a hidden tab is shown again (visibilitychange)",
+  "edits": [
+   {
+    "file": "src/lib/usePayByTick.ts",
+    "find": "document.addEventListener('visibilitychange', redraw)",
+    "replace": "void redraw"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/pay-by-passes.spec.ts",
+  "test": "the booking page: a tab hidden while the time to pay passes updates when it is shown again",
+  "e2e": true
  }
 ]

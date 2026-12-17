@@ -8,6 +8,7 @@
 //   node e2e/run.mjs build         build the app with the fake environment
 //   node e2e/run.mjs db:reset      drop and re-create the test database
 //   node e2e/run.mjs app:kill 3201 / app:start 3201   kill one app server (SIGKILL) and bring it back
+//   node e2e/run.mjs app:start 3201 --messaging-off   the same with MESSAGING_ENABLED unset (chaos only)
 //   node e2e/run.mjs down          stop everything `up` started
 import { spawn, spawnSync } from 'child_process'
 import fs from 'fs'
@@ -176,7 +177,8 @@ try {
   else if (command === 'down') await down()
   else if (command === 'build') build()
   else if (command === 'app:kill') { killPort(Number(rest[0])); log(`killed the app on ${rest[0]}`) }
-  else if (command === 'app:start') { startApp(Number(rest[0])).unref(); await waitFor(`http://localhost:${rest[0]}/api/auth/session`, `the app on ${rest[0]}`); log(`the app on ${rest[0]} is back`); process.exit(0) }
+  // `--messaging-off`: that one server with MESSAGING_ENABLED unset, for a chaos test (start it again without to undo)
+  else if (command === 'app:start') { startApp(Number(rest[0]), rest.includes('--messaging-off') ? { MESSAGING_ENABLED: '' } : {}).unref(); await waitFor(`http://localhost:${rest[0]}/api/auth/session`, `the app on ${rest[0]}`); log(`the app on ${rest[0]} is back`); process.exit(0) }
   else if (command === 'db:reset') { const pg = postgres(); await pg.start(); await setupDatabase(pg, { fresh: true }); await pg.stop() }
   else if (command === 'suite') {
     // Everything in Chromium, then the bursts of bookings (AS3) and the tests that break things, each alone. All always run.

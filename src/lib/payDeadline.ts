@@ -43,6 +43,29 @@ export function answerDeadline(createdAt: Date, checkIn: Date): Date {
   return new Date(Math.min(createdAt.getTime() + REQUEST_ANSWER_WINDOW_MS, endOfCheckInDay(checkIn).getTime()))
 }
 
+/**
+ * Slack for the clocks: `payBy` is worked out on the app server and `createdAt` is stamped by the database,
+ * so an instant booking's two can sit a few seconds more than its hour apart.
+ */
+export const ACCEPTED_REQUEST_SLACK_MS = 5 * 60 * 1000
+
+/**
+ * True when an unpaid booking was a request the host accepted, false when it was an instant booking.
+ * Nothing stores which it was, so it is read from the deadline: an instant booking's payBy is at most
+ * INSTANT_PAY_WINDOW_MS after it was made, and an accepted request's is ACCEPTED_PAY_WINDOW_MS after the
+ * host accepted it, which is later still. A booking with no payBy was never given a deadline: not accepted.
+ *
+ * The same-hour edge case: both deadlines stop at the end of the check-in day. A request made late on its
+ * check-in day and accepted at once can get a payBy within an hour (plus the slack) of when it was made,
+ * and is then read as an instant booking: its host gets the in-app notice only, no email. Rare, and
+ * nothing about money depends on it; only which messages the host is sent.
+ */
+export function wasAcceptedRequest(booking: { createdAt: string | Date; payBy?: string | Date | null }): boolean {
+  if (!booking.payBy) return false
+  const held = new Date(booking.payBy).getTime() - new Date(booking.createdAt).getTime()
+  return held > INSTANT_PAY_WINDOW_MS + ACCEPTED_REQUEST_SLACK_MS
+}
+
 /** True once the time to start a payment has gone. A booking with no deadline never passes it. */
 export function pastPayBy(payBy: string | Date | null | undefined, now: Date = new Date()): boolean {
   return !!payBy && now.getTime() > new Date(payBy).getTime()

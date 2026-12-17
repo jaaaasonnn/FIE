@@ -28,6 +28,7 @@ import { readJson } from '@/lib/clientFetch'
 import { PhoneEmpty } from '@/components/ui/PhoneEmpty'
 import { LoadFailed } from '@/components/ui/LoadFailed'
 import { useHydrated } from '@/lib/useHydrated'
+import { usePayByTick } from '@/lib/usePayByTick'
 import type { AuthUser } from '@/context/AuthContext'
 import Image from 'next/image'
 import { HOME_GONE_REFUNDED, HOME_NO_LONGER_AVAILABLE } from '@/lib/homeAvailability'
@@ -181,6 +182,9 @@ export function GuestDashboardClient({ initial = null }: { initial?: GuestDashbo
   const [cancellingId, setCancellingId] = useState<string | null>(null)
   const [reviewModalBookingId, setReviewModalBookingId] = useState<string | null>(null)
   const [reviewedBookingIds, setReviewedBookingIds] = useState<Set<string>>(first?.reviewedBookingIds ?? new Set())
+  // Pay now goes from a booking whose time to pay passes while the page is open: drawn again at the
+  // earliest pay-by still to come among the unpaid bookings, and when the tab is shown again
+  usePayByTick(bookings.filter((b) => b.paymentStatus === 'UNPAID').map((b) => b.payBy))
 
   useEffect(() => {
     if (!userId) return

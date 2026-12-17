@@ -12,6 +12,7 @@ import { CancellationPolicy, SUPPORT_NOTE, heldNote } from '@/components/booking
 import { refundStatusText, type RefundSummary } from '@/lib/refundWording'
 import { problemLinkLabel } from '@/lib/disputes'
 import { EXPIRED_UNANSWERED, EXPIRED_UNPAID, HOST_MUST_ACCEPT, PAY_WINDOW_PASSED, formatPayBy, payState } from '@/lib/payDeadline'
+import { usePayByTick } from '@/lib/usePayByTick'
 import { RentSchedule, type ScheduleInstalment } from '@/components/booking/RentSchedule'
 import { rentPlan, tenancyMonths } from '@/lib/rentRules'
 import { fetchRetry, isLoadFailure } from '@/lib/clientFetch'
@@ -79,6 +80,8 @@ function BookingPageInner() {
   // Not loaded even after its tries: the booking may well be there (G6)
   const [loadFailed, setLoadFailed] = useState(false)
   const [loadTry, setLoadTry] = useState(0)
+  // Pay now goes when the time to pay passes while the page is open, and when the tab is shown again
+  usePayByTick(booking?.paymentStatus === 'UNPAID' ? booking.payBy : null)
 
   useEffect(() => {
     if (!id) return

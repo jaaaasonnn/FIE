@@ -902,6 +902,103 @@ describe('recording an event', () => {
 
 // ─── Sending ────────────────────────────────────────────────────────────────
 
+// ─── An unpaid booking that expired: the host's messages ────────────────────
+
+describe('an unpaid booking that expired', () => {
+  const STAY = 'Tue 9 Mar 2027 to Fri 12 Mar 2027'
+  const HOME = 'Sea-view apartment in Labadi'
+  const HOUR = 60 * MIN
+  /** Ended by the expiry job. An instant booking's payBy is an hour after it was made; an accepted request's 24 hours after the host accepted. */
+  const expired = (kind: 'INSTANT' | 'ACCEPTED') => world({
+    booking: {
+      status: 'CANCELLED', paymentStatus: 'UNPAID', cancelledBy: 'SYSTEM', cancelReason: 'UNPAID_EXPIRED', payments: [],
+      createdAt: at(-26 * HOUR), payBy: kind === 'INSTANT' ? at(-25 * HOUR) : at(-2 * HOUR),
+    },
+  })
+  const channels = () => state.logs.map((l) => `${l.recipientRole} ${l.channel}`).sort()
+
+  it('an instant booking: the guest gets the email and in-app notice as before, the host the in-app notice only', async () => {
+    expired('INSTANT')
+    expect(await writeMessages('booking.expired', { bookingId: 'booking_1' })).toEqual({ written: 3, failed: false })
+    expect(channels()).toEqual(['GUEST EMAIL', 'GUEST IN_APP', 'HOST IN_APP'])
+    expect(one({ userId: 'host_1', channel: 'IN_APP' }).body).toBe(
+      `An unpaid booking expired\n${HOME}, ${STAY}. The guest did not pay in time, so the dates are open again.`,
+    )
+    expect(state.notifications).toContainEqual(expect.objectContaining({
+      userId: 'host_1', type: 'BOOKING_EXPIRED', title: 'An unpaid booking expired',
+      body: `${HOME}, ${STAY}. The guest did not pay in time, so the dates are open again.`,
+    }))
+  })
+
+  it('an accepted request: the host gets an email with a link to their bookings, and the in-app notice', async () => {
+    expired('ACCEPTED')
+    expect(await writeMessages('booking.expired', { bookingId: 'booking_1' })).toEqual({ written: 4, failed: false })
+    expect(channels()).toEqual(['GUEST EMAIL', 'GUEST IN_APP', 'HOST EMAIL', 'HOST IN_APP'])
+    const email = one({ userId: 'host_1', channel: 'EMAIL' })
+    expect(email).toMatchObject({ subject: "Ama's request for 9 Mar to 12 Mar has expired", status: 'LOGGED', recipientMasked: 'k***@example.test' })
+    expect(email.body).toContain('Hello Kwame,')
+    expect(email.body).toContain(`You accepted Ama's request to stay at ${HOME} from ${STAY}, but it was not paid in time, so it has expired. The dates are open again.`)
+    expect(email.body).toContain('Open your bookings: https://fiegh.com/dashboard/host/bookings')
+    expect(one({ userId: 'host_1', channel: 'IN_APP' }).body).toBe(
+      `A request you accepted expired\n${HOME}, ${STAY}. The guest did not pay in time, so the dates are open again.`,
+    )
+  })
+
+  it.each(['INSTANT', 'ACCEPTED'] as const)('%s: the guest\'s email and in-app notice are word for word as before', async (kind) => {
+    expired(kind)
+    await writeMessages('booking.expired', { bookingId: 'booking_1' })
+    const email = one({ userId: 'guest_1', channel: 'EMAIL' })
+    expect(email.subject).toBe(`Your booking for ${HOME} has expired`)
+    expect(email.body).toContain(`Your booking at ${HOME} from ${STAY} was not paid in time, so the dates have been released.`)
+    expect(email.body).toContain('Nothing was charged. You can book again if the dates are still free.')
+    expect(email.body).toContain('Look at the home again: https://fiegh.com/listings/listing_1')
+    expect(one({ userId: 'guest_1', channel: 'IN_APP' }).body).toBe(`Your booking expired\n${HOME}, ${STAY}. It was not paid in time. Nothing was charged.`)
+  })
+
+  it.each(['INSTANT', 'ACCEPTED'] as const)('%s: raised a second time (the job run again), it writes nothing', async (kind) => {
+    expired(kind)
+    const first = await writeMessages('booking.expired', { bookingId: 'booking_1' })
+    expect(await writeMessages('booking.expired', { bookingId: 'booking_1' })).toEqual({ written: 0, failed: false })
+    expect(state.logs).toHaveLength(first.written)
+    expect(state.notifications).toHaveLength(2)
+    expect(state.logs.map((l) => l.dedupeKey).sort()).toEqual(
+      (kind === 'INSTANT' ? ['guest_1:EMAIL', 'guest_1:IN_APP', 'host_1:IN_APP'] : ['guest_1:EMAIL', 'guest_1:IN_APP', 'host_1:EMAIL', 'host_1:IN_APP'])
+        .map((who) => `booking.expired:booking_1:${who}`),
+    )
+  })
+
+  it('with messaging switched on, the host\'s email is queued and nothing is sent by an SMS', async () => {
+    live()
+    expired('ACCEPTED')
+    await writeMessages('booking.expired', { bookingId: 'booking_1' })
+    expect(one({ userId: 'host_1', channel: 'EMAIL' }).status).toBe('QUEUED')
+    expect(log({ channel: 'SMS' })).toHaveLength(0)
+  })
+
+  it('a guest with no name is "a guest" in the host\'s email', () => {
+    const [, host] = render('booking.expired', { ...SAMPLE_FACTS, guestName: null, acceptedRequest: true })
+    expect(host.email!.subject).toBe('A guest\'s request for 9 Mar to 12 Mar has expired')
+    expect(host.email!.lines[1]).toMatch(/^You accepted a guest's request to stay at /)
+  })
+
+  it('no contraction in anything the host is told', () => {
+    for (const acceptedRequest of [true, false]) {
+      const host = render('booking.expired', { ...SAMPLE_FACTS, acceptedRequest }).find((p) => p.to === 'host')!
+      for (const text of allText(host)) expect(text).not.toMatch(/n't|'re|'ve|'ll|'d\b/)
+      expect(allText(host).join(' ')).toMatch(/expired/)
+    }
+  })
+
+  it('a request the host never answered, and a home no longer available, are as they were', () => {
+    const unanswered = render('booking.expired', { ...SAMPLE_FACTS, expiredFor: 'NO_HOST_RESPONSE', acceptedRequest: false })
+    expect(unanswered.find((p) => p.to === 'host')).toMatchObject({ email: { subject: `A booking request for ${SAMPLE_FACTS.title} has expired` } })
+    expect(unanswered.find((p) => p.to === 'host')!.inApp).toBeUndefined()
+    const gone = render('booking.expired', { ...SAMPLE_FACTS, expiredFor: 'HOME_UNAVAILABLE', homeGone: 'SWITCHED_OFF', acceptedRequest: true })
+    expect(gone.find((p) => p.to === 'host')).toMatchObject({ email: { subject: `A booking for ${SAMPLE_FACTS.title} has ended` } })
+    expect(gone.find((p) => p.to === 'host')!.inApp).toBeUndefined()
+  })
+})
+
 describe('a host whose ID is not approved', () => {
   const ID_WORDS = /\bID\b|approved your|hold the payout|hold your payouts/
   const notApproved = () => Object.assign(state.booking!.host as Row, { isVerified: false, verification: null })

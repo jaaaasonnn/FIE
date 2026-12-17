@@ -45,6 +45,11 @@ export type Facts = {
   refundPesewas?: number | null
   refundId?: string
   expiredFor?: 'UNPAID_EXPIRED' | 'NO_HOST_RESPONSE' | 'HOME_UNAVAILABLE'
+  /**
+   * On an unpaid booking that expired: true for a request the host accepted, false for an instant booking
+   * (wasAcceptedRequest in lib/payDeadline.ts)
+   */
+  acceptedRequest?: boolean
   /** Why the home is no longer available, when expiredFor is HOME_UNAVAILABLE (SU7) */
   homeGone?: 'SWITCHED_OFF' | 'HOST_SUSPENDED' | null
   // Payouts
@@ -118,6 +123,11 @@ const hello = (name: string | null | undefined) => (firstName(name) ? `Hello ${f
 const stay = (f: Facts) => `${ghanaDate(f.checkIn!)} to ${ghanaDate(f.checkOut!)}`
 const shortStay = (f: Facts) => `${ghanaDate(f.checkIn!, true)}-${ghanaDate(f.checkOut!, true)}`
 const home = (f: Facts) => f.title ?? 'your booking'
+/** "9 Mar to 12 Mar": a stay's dates without the weekday or year, for a subject line */
+const shortDates = (f: Facts) => `${ghanaDate(f.checkIn!, true)} to ${ghanaDate(f.checkOut!, true)}`
+/** "Ama's request", or "A guest's request" ("a guest's" inside a sentence) when there is no name */
+const guestsRequest = (f: Facts, inSentence = false) =>
+  `${firstName(f.guestName) || (inSentence ? 'a guest' : 'A guest')}'s request`
 /** The price before it is paid: dollars, with cedis at today's rate as a guide. */
 const price = (f: Facts) => `${usd(f.totalUsd ?? 0)}${f.usdToGhs ? ` (${aboutGhs(f.totalUsd ?? 0, f.usdToGhs)})` : ''}`
 /** What was paid: the cedis charged, with the dollar price beside it. */
@@ -349,17 +359,25 @@ export const TEMPLATES = {
             },
             inApp: { title: 'Your booking expired', body: `${home(f)}, ${stay(f)}. It was not paid in time. Nothing was charged.` },
           },
-          {
-            to: 'host',
-            email: {
-              subject: `An unpaid booking for ${home(f)} has expired`,
-              lines: [
-                hello(f.hostName),
-                `A booking for ${home(f)} from ${stay(f)} was not paid in time, so it has ended and the dates are open again.`,
-              ],
-              link: hostBookingsLink,
-            },
-          },
+          // The host: a request they accepted gets an email and an in-app notice; an instant booking, which
+          // they never saw as a request, the in-app notice only
+          f.acceptedRequest
+            ? {
+                to: 'host',
+                email: {
+                  subject: `${guestsRequest(f)} for ${shortDates(f)} has expired`,
+                  lines: [
+                    hello(f.hostName),
+                    `You accepted ${guestsRequest(f, true)} to stay at ${home(f)} from ${stay(f)}, but it was not paid in time, so it has expired. The dates are open again.`,
+                  ],
+                  link: hostBookingsLink,
+                },
+                inApp: { title: 'A request you accepted expired', body: `${home(f)}, ${stay(f)}. The guest did not pay in time, so the dates are open again.` },
+              }
+            : {
+                to: 'host',
+                inApp: { title: 'An unpaid booking expired', body: `${home(f)}, ${stay(f)}. The guest did not pay in time, so the dates are open again.` },
+              },
         ],
   },
 
@@ -1432,6 +1450,7 @@ export const SAMPLE_FACTS: Facts = {
   refundPesewas: 598_300,
   refundId: 'cmexamplerefund00000000001',
   expiredFor: 'UNPAID_EXPIRED',
+  acceptedRequest: true,
   payoutUsd: 276,
   payoutPesewas: 427_800,
   payoutId: 'cmexamplepayout00000000001',
