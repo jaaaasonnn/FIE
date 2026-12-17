@@ -1,5 +1,54 @@
 # End-to-end test report
 
+## expiry-emails: the host is told when an unpaid booking expires; open pages update at the pay-by time (2026-12-17, branch `expiry-emails`, at `32d090e`, not merged, not pushed)
+
+Code, tests and proofs `32d090e`; the AS46 test fix `fd96140`. Three things only. (1) For `UNPAID_EXPIRED`, the host of an accepted request that was not paid gets an email and an in-app notice; the host of an instant booking that was not paid gets the in-app notice only. Told apart by `wasAcceptedRequest` (`src/lib/payDeadline.ts`, no schema change; the same-hour edge case is in its comment and in CLAUDE.md). The host's old email for both kinds ("An unpaid booking for X has expired") is replaced. The guest's email and notice, `NO_HOST_RESPONSE` and `HOME_UNAVAILABLE` are word for word as before (tested). (2) `usePayByTick` on the guest dashboard, the booking page and checkout: "Pay now" goes at the pay-by time with no reload, and when a hidden tab is shown again. (3) Tests and removal proofs 523-530.
+
+Wording, as sent (sample data):
+
+| To | Channel | Words |
+|---|---|---|
+| Host, accepted request | Email subject | "Ama's request for 9 Mar to 12 Mar has expired" (no name: "A guest's request for ...") |
+| Host, accepted request | Email body | "Hello Kwame," / "You accepted Ama's request to stay at Sea-view apartment in Labadi with a garden from Tue 9 Mar 2027 to Fri 12 Mar 2027, but it was not paid in time, so it has expired. The dates are open again." / link "Open your bookings" to `/dashboard/host/bookings` |
+| Host, accepted request | In-app | "A request you accepted expired": "{listing}, {dates}. The guest did not pay in time, so the dates are open again." |
+| Host, instant booking | In-app only | "An unpaid booking expired": "{listing}, {dates}. The guest did not pay in time, so the dates are open again." |
+
+**Firefox did not run**: Playwright 1.64.0's Firefox will not launch on macOS 27.3 (see beta-fixes below). Every other set-up ran.
+
+`e2e/.reports/ee-final/` (`done.txt`), mains power, `caffeinate -dims`, `next dev` off, each suite on its own clean stack (`down`, `rm -rf .next`, `up --build`).
+
+| Check | Result |
+|---|---|
+| Lint, type check | pass (0 errors, 38 warnings, none new) |
+| `npm run test:tz` | **1,828 of 1,828** in each of the six time zones |
+| Proof runner's own test | pass |
+| Money rules | clean before and after |
+| Chromium (3 shards) | **348 passed**, 52 skipped, 0 failed, **1 flaky** (AS46) |
+| Chaos | **21 passed** |
+| WebKit, tablet, iPhone, Android (3 shards) | **526 passed**, 169 skipped, 0 failed, **1 flaky** (AS46) |
+| Contention | **5 passed** (realistic: 100 and 200 booked, 0 busy; stress: 3.0% and 38.5% busy, nothing booked twice; same dates: one booking a round) |
+| Removal proofs | **504 of 504 hold** (1-446, 473-530; 523-530 new); 530 again after the AS46 fix: holds |
+| AS19 retries | none |
+
+**AS46** (test only): the checkout hidden-tab test was flaky once in Chromium and once in WebKit. Cause proven and fixed in the test (FINDINGS); afterwards the hidden-tab tests 180 of 180 in five set-ups with no retries.
+
+**Text fit**: the phone fit audit passed at 320, 360, 390 and 430 px (host pages at 375 too) in Chromium, iPhone and Android. Not in it, so checked once by a probe (not kept): the two new host notices, with a long home name and dates, on the host dashboard at 320, 360, 390 and 430 px in the same three set-ups: nothing outside its box. The guest's words on the three pages are the ones they already had.
+
+**Layout shift**: the guard is 0 on the pages with the bar, as before. **AS47**: the moment the time to pay passes, the swap from "Pay now" to the notice is a shift with no input: checkout 0.147 at 390 px and 0.087 at 1280 px, the guest dashboard 0.041 and 0.006, the booking page 0.024 and 0.010 (owner to decide; FINDINGS). **Accessibility**: 0 failures (axe on 47 pages and 12 states, and at phone width).
+
+**Page sizes** (summed to the byte; branch measured at `fd96140`, `main` at `f04c22e`, each on a clean build; the commit-hash chunk differs by 6 bytes on every page, AS21):
+
+| Page | Phone | Desktop | Code added |
+|---|---|---|---|
+| Checkout | 211.832 KB (216,916 bytes) | 203.032 KB (207,905) | +380 bytes |
+| Guest dashboard | 230.449 KB (235,980) | 221.649 KB (226,969) | +297 bytes |
+| Booking page | 217.581 KB (222,803) | 208.781 KB (213,792) | +343 bytes |
+| Home, search, listing, host dashboard, admin | unchanged | unchanged | 0 |
+
+Desktop search: **649.685 KB, 665,277 bytes, 323 bytes of room** at `32d090e` (the full set), unchanged from launch-wording; the same files as `main` except the commit-hash chunk. At `fd96140` the hash chunk is 3 bytes longer (665,280): a commit hash, not code. Largest phone page home 253.590 KB (cap 350). The booking page is not in the bundle guard's list; measured with the guard's own method.
+
+**Pictures** against a clean build of `main` (`f04c22e`), same Manrope files (md5 `e9921bbd…` both): **0 of 72 changed** (12 pages, 320/390/430/1280 px, Chromium, iPhone, Android), Messages **0 of 30**. Intended: none of those pages shows an unpaid booking past its deadline.
+
 ## launch-wording: owner-approved wording, AS39, region tiles (2026-12-16, branch `launch-wording`, at `29e1c6f`, not merged, not pushed)
 
 Code `b3beb1b`, proofs `29e1c6f`. Wording only, as approved: "Superhost" reads "Top host" wherever it is seen (badge, FAQ question and answer without the bookings claim, How it works, filter label, wishlist badge); the networks read "Telecel Cash" and "AT Money (AirtelTigo)" (checkout, payouts, payments, FAQ, How it works; Privacy "MTN, Telecel, AT (AirtelTigo)"); the FAQ payments answer ends at "All payments are processed via Paystack."; the host's bookings say "No longer available" for `HOME_UNAVAILABLE`. Database fields, `?superhost=`, the network ids (`VODAFONE`, `AIRTELTIGO`, `VOD`, `ATL`) and the fake Paystack's list are unchanged. AS39 fixed (FINDINGS). The desktop home's region tiles leave out a region with no homes once the counts are known: none left, no section (a failed count request too, so "Coming soon" no longer appears); one or two, equal tiles in the two-column grid; three or more, the tall tile on the first region with homes. While the counts load, the blank line as before.
