@@ -87,3 +87,57 @@ test.describe('an open conversation on a phone fits the screen (AS45)', () => {
     })
   }
 })
+
+// AS49: "Message Host" (booking page, checkout) and "Message Guest" (host's bookings) open the booking's thread with
+// no message yet. That empty thread, with a long listing title, at 320 to 430 px in both inboxes: nothing wider than
+// the screen, the header's name and title, the notice, the "Say hello" line, the field and the send button inside it,
+// and the phone fit check finds nothing.
+const LONG_TITLE = 'Spacious three-bedroom family house with garden, generator and borehole near the East Legon shopping mall'
+
+async function emptyOverflow(page: Page, where: string, title: string): Promise<string[]> {
+  const out: string[] = []
+  const vw = await page.evaluate(() => window.innerWidth)
+  const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
+  if (scroll !== vw) out.push(`${where}: the page is ${scroll} px wide at ${vw}`)
+  const boxes: [string, import('@playwright/test').Locator][] = [
+    ['the notice', page.getByText(NOTICE, { exact: true })],
+    ['the "Say hello" line', page.getByText(`No messages yet. Say hello about ${title}.`, { exact: true })],
+    ['the header title', page.locator('p.font-semibold.truncate').locator('xpath=following-sibling::p[1]')],
+    ['the message field', page.getByRole('textbox', { name: 'Message', exact: true })],
+    ['the send button', page.locator('form button[type="submit"]')],
+  ]
+  for (const [name, box] of boxes) {
+    await expect(box, `${where}: ${name}`).toHaveCount(1)
+    const r = await box.evaluate((el) => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, scroll: el.scrollWidth, client: el.clientWidth, truncated: getComputedStyle(el).textOverflow === 'ellipsis' } })
+    if (r.right > vw + 0.5 || r.left < -0.5) out.push(`${where}: ${name} spans ${Math.round(r.left)}-${Math.round(r.right)} on a ${vw} px screen`)
+    if (!r.truncated && r.scroll > r.client + 1) out.push(`${where}: ${name}'s words run out of it (${r.scroll} > ${r.client})`)
+  }
+  return out
+}
+
+test.describe('an empty thread opened from a booking fits the screen on a phone (AS49)', () => {
+  for (const inbox of ['guest', 'host'] as const) {
+    test(`the ${inbox}'s empty booking thread at 320 to 430 px: nothing wider than the screen @core`, async ({ page, world, signIn }) => {
+      onlyIn()
+      test.setTimeout(180_000)
+      const host = await world.host()
+      const guest = await world.guest()
+      const home = await world.listing(host, { title: LONG_TITLE })
+      const bookingId = await world.mustBook(guest, home.id)
+      const [me, other] = inbox === 'guest' ? [guest, host] : [host, guest]
+      const q = new URLSearchParams({ [inbox === 'guest' ? 'hostId' : 'guestId']: other.id, bookingId, listingId: home.id })
+      await signIn(me)
+      const found: string[] = []
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 800 })
+        await page.goto(`/dashboard/${inbox}/messages?${q}`, { waitUntil: 'load' })
+        await expect(page.getByText(`No messages yet. Say hello about ${LONG_TITLE}.`, { exact: true })).toBeVisible()
+        await expect(page.getByRole('textbox', { name: 'Message', exact: true })).toBeVisible()
+        await page.waitForTimeout(300)
+        const where = `${width}px ${inbox} empty`
+        found.push(...await emptyOverflow(page, where, LONG_TITLE), ...await audit(page, where))
+      }
+      expect(found).toEqual([])
+    })
+  }
+})

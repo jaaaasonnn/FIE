@@ -6562,5 +6562,61 @@
   "testFile": "e2e/tests/journeys/pay-by-passes.spec.ts",
   "test": "the booking page: a tab hidden while the time to pay passes updates when it is shown again",
   "e2e": true
+ },
+ {
+  "n": 531,
+  "what": "messages-start: the booking page's Message Host names the host, the booking and the listing (AS49)",
+  "edits": [
+   {
+    "file": "src/app/bookings/[id]/BookingPageClient.tsx",
+    "find": "?hostId=${encodeURIComponent(booking.host.id)}&bookingId=${encodeURIComponent(booking.id)}&listingId=${encodeURIComponent(booking.listing.id)}",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/message-from-booking.spec.ts",
+  "test": "the booking page: a guest with no messages writes first, the host gets it and replies",
+  "e2e": true
+ },
+ {
+  "n": 532,
+  "what": "messages-start: checkout's Message Host names the host, the booking and the listing (AS49)",
+  "edits": [
+   {
+    "file": "src/app/checkout/[id]/CheckoutClient.tsx",
+    "find": "?hostId=${encodeURIComponent(booking.hostId)}&bookingId=${encodeURIComponent(booking.id)}&listingId=${encodeURIComponent(booking.listing.id)}",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/message-from-booking.spec.ts",
+  "test": "checkout's paid screen: \"Message Host\" opens the thread and the first message goes",
+  "e2e": true
+ },
+ {
+  "n": 533,
+  "what": "messages-start: the host's Message Guest names the guest, the booking and the listing (AS49)",
+  "edits": [
+   {
+    "file": "src/app/dashboard/host/bookings/page.tsx",
+    "find": "?guestId=${encodeURIComponent(b.guest.id)}&bookingId=${encodeURIComponent(b.id)}&listingId=${encodeURIComponent(b.listing.id)}",
+    "replace": ""
+   }
+  ],
+  "testFile": "e2e/tests/journeys/message-from-booking.spec.ts",
+  "test": "the host's bookings: \"Message Guest\" opens the thread and the host writes first",
+  "e2e": true
+ },
+ {
+  "n": 534,
+  "what": "messages-start: the booking page's link carries the listing, so the thread is titled with it (AS49)",
+  "edits": [
+   {
+    "file": "src/app/bookings/[id]/BookingPageClient.tsx",
+    "find": "&listingId=${encodeURIComponent(booking.listing.id)}`}",
+    "replace": "`}"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/message-from-booking.spec.ts",
+  "test": "the booking page: a guest with no messages writes first, the host gets it and replies",
+  "e2e": true
  }
 ]

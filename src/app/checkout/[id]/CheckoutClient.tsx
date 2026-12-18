@@ -433,7 +433,7 @@ function CheckoutPageInner({ initial }: { initial: CheckoutInitial }) {
             <Button size="lg" className="w-full" onClick={() => router.push('/dashboard/guest')}>
               View My Bookings
             </Button>
-            <Button variant="outline" size="lg" className="w-full" onClick={() => router.push('/dashboard/guest/messages')}>
+            <Button variant="outline" size="lg" className="w-full" onClick={() => router.push(`/dashboard/guest/messages?hostId=${encodeURIComponent(booking.hostId)}&bookingId=${encodeURIComponent(booking.id)}&listingId=${encodeURIComponent(booking.listing.id)}`)}>
               <MessageSquare size={16} aria-hidden /> Message Host
             </Button>
           </div>

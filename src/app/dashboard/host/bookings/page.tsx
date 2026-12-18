@@ -337,7 +337,8 @@ export default function HostBookingsPage() {
                         </button>
                       </>
                     )}
-                    <Link href="/dashboard/host/messages"
+                    {/* Opens this booking's thread with the guest, ready for a first message (AS49) */}
+                    <Link href={`/dashboard/host/messages?guestId=${encodeURIComponent(b.guest.id)}&bookingId=${encodeURIComponent(b.id)}&listingId=${encodeURIComponent(b.listing.id)}`}
                       className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border border-stone-200 text-[#6B645C] hover:bg-stone-50">
                       <MessageSquare size={13} /> Message Guest
                     </Link>

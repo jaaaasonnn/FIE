@@ -264,7 +264,8 @@ function BookingPageInner() {
               )}
             </div>
           </div>
-          <Link href="/dashboard/guest/messages"
+          {/* Opens this booking's thread with the host, ready for a first message (AS49) */}
+          <Link href={`/dashboard/guest/messages?hostId=${encodeURIComponent(booking.host.id)}&bookingId=${encodeURIComponent(booking.id)}&listingId=${encodeURIComponent(booking.listing.id)}`}
             className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border text-sm font-medium transition-all hover:bg-stone-50"
             style={{ borderColor: '#E5E7EB', color: 'var(--color-text-primary)' }}>
             <MessageSquare size={16} /> Message Host
