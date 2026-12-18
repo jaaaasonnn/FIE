@@ -2,7 +2,7 @@
 
 ## expiry-emails: the host is told when an unpaid booking expires; open pages update at the pay-by time (2026-12-17, branch `expiry-emails`, at `32d090e`, not merged, not pushed)
 
-Code, tests and proofs `32d090e`; the AS46 test fix `fd96140`. Three things only. (1) For `UNPAID_EXPIRED`, the host of an accepted request that was not paid gets an email and an in-app notice; the host of an instant booking that was not paid gets the in-app notice only. Told apart by `wasAcceptedRequest` (`src/lib/payDeadline.ts`, no schema change; the same-hour edge case is in its comment and in CLAUDE.md). The host's old email for both kinds ("An unpaid booking for X has expired") is replaced. The guest's email and notice, `NO_HOST_RESPONSE` and `HOME_UNAVAILABLE` are word for word as before (tested). (2) `usePayByTick` on the guest dashboard, the booking page and checkout: "Pay now" goes at the pay-by time with no reload, and when a hidden tab is shown again. (3) Tests and removal proofs 523-530.
+Code, tests and proofs `32d090e`; the AS48 test fix `fd96140`. Three things only. (1) For `UNPAID_EXPIRED`, the host of an accepted request that was not paid gets an email and an in-app notice; the host of an instant booking that was not paid gets the in-app notice only. Told apart by `wasAcceptedRequest` (`src/lib/payDeadline.ts`, no schema change; the same-hour edge case is in its comment and in CLAUDE.md). The host's old email for both kinds ("An unpaid booking for X has expired") is replaced. The guest's email and notice, `NO_HOST_RESPONSE` and `HOME_UNAVAILABLE` are word for word as before (tested). (2) `usePayByTick` on the guest dashboard, the booking page and checkout: "Pay now" goes at the pay-by time with no reload, and when a hidden tab is shown again. (3) Tests and removal proofs 523-530.
 
 Wording, as sent (sample data):
 
@@ -23,14 +23,14 @@ Wording, as sent (sample data):
 | `npm run test:tz` | **1,828 of 1,828** in each of the six time zones |
 | Proof runner's own test | pass |
 | Money rules | clean before and after |
-| Chromium (3 shards) | **348 passed**, 52 skipped, 0 failed, **1 flaky** (AS46) |
+| Chromium (3 shards) | **348 passed**, 52 skipped, 0 failed, **1 flaky** (AS48) |
 | Chaos | **21 passed** |
-| WebKit, tablet, iPhone, Android (3 shards) | **526 passed**, 169 skipped, 0 failed, **1 flaky** (AS46) |
+| WebKit, tablet, iPhone, Android (3 shards) | **526 passed**, 169 skipped, 0 failed, **1 flaky** (AS48) |
 | Contention | **5 passed** (realistic: 100 and 200 booked, 0 busy; stress: 3.0% and 38.5% busy, nothing booked twice; same dates: one booking a round) |
-| Removal proofs | **504 of 504 hold** (1-446, 473-530; 523-530 new); 530 again after the AS46 fix: holds |
+| Removal proofs | **504 of 504 hold** (1-446, 473-530; 523-530 new); 530 again after the AS48 fix: holds |
 | AS19 retries | none |
 
-**AS46** (test only): the checkout hidden-tab test was flaky once in Chromium and once in WebKit. Cause proven and fixed in the test (FINDINGS); afterwards the hidden-tab tests 180 of 180 in five set-ups with no retries.
+**AS48** (test only): the checkout hidden-tab test was flaky once in Chromium and once in WebKit. Cause proven and fixed in the test (FINDINGS); afterwards the hidden-tab tests 180 of 180 in five set-ups with no retries.
 
 **Text fit**: the phone fit audit passed at 320, 360, 390 and 430 px (host pages at 375 too) in Chromium, iPhone and Android. Not in it, so checked once by a probe (not kept): the two new host notices, with a long home name and dates, on the host dashboard at 320, 360, 390 and 430 px in the same three set-ups: nothing outside its box. The guest's words on the three pages are the ones they already had.
 
