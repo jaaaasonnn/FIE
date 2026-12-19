@@ -1,5 +1,48 @@
 # End-to-end test report
 
+## messages-start: "Message Host" and "Message Guest" open the booking's thread (AS49) (2026-12-19, branch `messages-start` from `main` at `539dac3`, at `a1a6cf7`, not merged, not pushed)
+
+Code, tests and proofs `a1a6cf7`. Three links only: the booking page's and checkout's "Message Host" pass `hostId`, `bookingId` and `listingId` to `/dashboard/guest/messages`; the host's "Message Guest" (host bookings) passes `guestId`, `bookingId` and `listingId` to `/dashboard/host/messages`; every value through `encodeURIComponent`. The inbox already opened an empty thread with the message box for those parameters, and the API already let a party to a booking write first, so nothing else changed: not the inbox, the API, the 30-an-hour limit, AS45 or AS46. No new words. New: `tests/journeys/message-from-booking.spec.ts` (@core, four tests) and two empty-thread cases in `tests/layout/messages-thread.spec.ts`; removal proofs 531-534.
+
+**Firefox did not run**: Playwright 1.64.0's Firefox will not launch on macOS 27.3 (see beta-fixes below). Every other set-up ran.
+
+`e2e/.reports/messages-start/` (`done.txt`), mains power, `caffeinate -dims`, `next dev` off, each suite on its own clean stack (`down`, `rm -rf .next`, `up --build`).
+
+| Check | Result |
+|---|---|
+| Lint, type check | pass (0 errors, 38 warnings, none new) |
+| `npm run test:tz` | **1,828 of 1,828** in each of the six time zones |
+| Proof runner's own test | pass (5) |
+| Money rules | clean before and after |
+| Chromium (3 shards) | **355 passed**, 52 skipped, 0 failed, 0 flaky |
+| Chaos | **21 passed** |
+| WebKit, tablet, iPhone, Android (3 shards) | **546 passed**, 173 skipped, 0 failed, **1 flaky** (AS50, iPhone, search sheet) |
+| Contention | **5 passed** (realistic: 100 and 200 booked, 0 busy; stress: 6.0% and 40.5% busy, nothing booked twice) |
+| Removal proofs | **508 of 508 hold** (1-446, 473-534; 531-534 new) |
+| AS19 retries | none |
+
+**AS50** (test only, cause not proven): the search sheet's long-pill test at 320 px read the pill's box as null once in the iPhone set-up; the retry passed, and the snapshot shows the pill drawn correctly. Nothing in search changed here. FINDINGS.
+
+**Text fit**: the phone fit audit passed at 320, 360, 390 and 430 px (host pages at 375 too) in Chromium, iPhone and Android. New: the empty thread opened from a booking, with a 105-character listing title, in both inboxes at 320, 360, 390, 402 and 430 px in the same three set-ups: the page no wider than the screen, the header's name and title (cut with an ellipsis), the notice, "No messages yet. Say hello about ...", the field and the send button inside it, and the audit finds nothing.
+
+**Layout shift**: the guard is 0 on the pages with the bar, as before. **Accessibility**: 0 failures (axe on 47 pages and 12 states, and at phone width).
+
+**Page sizes** (summed to the byte, each on a clean build; the commit-hash chunk is 2 bytes shorter on every page, AS21):
+
+| Page | Phone | Desktop | Code added |
+|---|---|---|---|
+| Booking page | 217.616 KB (222,839 bytes) | 208.816 KB (213,828) | +41 bytes |
+| Host bookings | 219.729 KB (225,002) | 210.929 KB (215,991) | +36 bytes |
+| Checkout | 211.856 KB (216,941) | 203.057 KB (207,930) | +30 bytes |
+| Guest and host messages | 200.882 / 200.778 KB | 192.082 / 191.979 KB | 0 (the same files as `main` but the hash chunk) |
+| Home, search, listing, both dashboards, admin | unchanged | unchanged | 0 |
+
+Desktop search: **649.683 KB, 665,275 bytes, 325 bytes of room**: the same files as `main` but the commit-hash chunk, 2 bytes shorter. Largest phone page home 253.588 KB (cap 350). The booking page, host bookings and the inboxes are not in the bundle guard's list; measured with the guard's own method against a clean build of `main` (a probe, not kept).
+
+**Pictures** against a clean build of `main` (`539dac3`), same Manrope files (md5 `e9921bbd…` both): **0 of 72 changed** (12 pages, 320/390/430/1280 px, Chromium, iPhone, Android), Messages **0 of 30**. Intended: the links look as before; only their addresses changed.
+
+**The listing page's "Message Host" (checked, not changed).** It is drawn and works at 320, 390 and 1280 px, signed in and out: nothing covers it, and a tap opens the empty thread with the message box. Signed out, a tap goes to log in and, after logging in, to the thread (not back to the listing); signing up from that page goes to the dashboard instead (the log-in page never follows the redirect after sign-up). It sits only at the foot of "Meet your Host" in the main column, after the cancellation policy, description, amenities and house rules, never in the booking card: on a home with a full description, 16 amenities and 5 rules, 2.6 screens down at 390 px, 2.9 at 320 px and 1.8 at 1280 px. Pictures: `e2e/.reports/messages-start/listing-check/`.
+
 ## expiry-emails: the host is told when an unpaid booking expires; open pages update at the pay-by time (2026-12-17, branch `expiry-emails`, at `32d090e`, not merged, not pushed)
 
 Code, tests and proofs `32d090e`; the AS48 test fix `fd96140`. Three things only. (1) For `UNPAID_EXPIRED`, the host of an accepted request that was not paid gets an email and an in-app notice; the host of an instant booking that was not paid gets the in-app notice only. Told apart by `wasAcceptedRequest` (`src/lib/payDeadline.ts`, no schema change; the same-hour edge case is in its comment and in CLAUDE.md). The host's old email for both kinds ("An unpaid booking for X has expired") is replaced. The guest's email and notice, `NO_HOST_RESPONSE` and `HOME_UNAVAILABLE` are word for word as before (tested). (2) `usePayByTick` on the guest dashboard, the booking page and checkout: "Pay now" goes at the pay-by time with no reload, and when a hidden tab is shown again. (3) Tests and removal proofs 523-530.
