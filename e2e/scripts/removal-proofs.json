@@ -6618,5 +6618,128 @@
   "testFile": "e2e/tests/journeys/message-from-booking.spec.ts",
   "test": "the booking page: a guest with no messages writes first, the host gets it and replies",
   "e2e": true
+ },
+ {
+  "n": 535,
+  "what": "listing-message-link: the booking card has a second Message Host",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/ListingClient.tsx",
+    "find": "              <button\n                type=\"button\"\n                onClick={messageHost}\n                className=\"mt-3",
+    "replace": "              <button\n                type=\"button\"\n                hidden\n                onClick={messageHost}\n                className=\"mt-3"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/listing-message-link.spec.ts",
+  "test": "signed in: it sits under \"No charge until booking confirmed\", opens the thread and the first message goes",
+  "e2e": true
+ },
+ {
+  "n": 536,
+  "what": "listing-message-link: signed out, Message Host goes to log in with the thread as the address to come back to",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/ListingClient.tsx",
+    "find": "`/login?redirect=${encodeURIComponent(hostThread)}`",
+    "replace": "`/login?redirect=${encodeURIComponent('/dashboard/guest/messages')}`"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/listing-message-link.spec.ts",
+  "test": "signed out: it goes to log in, and logging in lands in the thread",
+  "e2e": true
+ },
+ {
+  "n": 537,
+  "what": "listing-message-link: sign-up follows the redirect address (it went to the dashboard whatever it said)",
+  "edits": [
+   {
+    "file": "src/app/login/page.tsx",
+    "find": "startMove(() => router.replace(redirect ?? (role === 'HOST' ? '/dashboard/host' : '/dashboard/guest')))",
+    "replace": "startMove(() => router.replace(role === 'HOST' ? '/dashboard/host' : '/dashboard/guest'))"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/listing-message-link.spec.ts",
+  "test": "signed out: signing up instead lands in the new thread, and the first message goes",
+  "e2e": true
+ },
+ {
+  "n": 538,
+  "what": "listing-message-link: the log-in page reads the redirect address only through safeRedirectPath (sign-up included)",
+  "edits": [
+   {
+    "file": "src/app/login/page.tsx",
+    "find": "safeRedirectPath(searchParams.get('redirect'))",
+    "replace": "(searchParams.get('redirect') || null)"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/listing-message-link.spec.ts",
+  "test": "sign-up never sends anyone to another website",
+  "e2e": true
+ },
+ {
+  "n": 539,
+  "what": "listing-message-link: a tab or newline in the redirect address is refused (browsers drop them, so /\\t/x reads as //x)",
+  "edits": [
+   {
+    "file": "src/lib/safeRedirect.ts",
+    "find": "if (/[\\\\\\u0000-\\u001F\\u007F]/.test(raw)) return null",
+    "replace": "if (/[\\\\]/.test(raw)) return null"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/listing-message-link.spec.ts",
+  "test": "log-in never sends anyone to another website, tabs and newlines included",
+  "e2e": true
+ },
+ {
+  "n": 540,
+  "what": "listing-message-link: control characters in the redirect address are refused (unit)",
+  "edits": [
+   {
+    "file": "src/lib/safeRedirect.ts",
+    "find": "if (/[\\\\\\u0000-\\u001F\\u007F]/.test(raw)) return null",
+    "replace": "if (/[\\\\]/.test(raw)) return null"
+   }
+  ],
+  "testFile": "src/lib/safeRedirect.test.ts",
+  "test": "refuses every way of naming another website"
+ },
+ {
+  "n": 541,
+  "what": "listing-message-link: a backslash anywhere in the redirect address is refused (unit)",
+  "edits": [
+   {
+    "file": "src/lib/safeRedirect.ts",
+    "find": "if (/[\\\\\\u0000-\\u001F\\u007F]/.test(raw)) return null",
+    "replace": "if (/[\\u0000-\\u001F\\u007F]/.test(raw)) return null"
+   }
+  ],
+  "testFile": "src/lib/safeRedirect.test.ts",
+  "test": "refuses every way of naming another website"
+ },
+ {
+  "n": 542,
+  "what": "listing-message-link: the log-in page itself is never the address to go back to",
+  "edits": [
+   {
+    "file": "src/lib/safeRedirect.ts",
+    "find": "if (/^\\/login(?:\\/|$)/.test(url.pathname)) return null",
+    "replace": ""
+   }
+  ],
+  "testFile": "src/lib/safeRedirect.test.ts",
+  "test": "refuses the log-in page itself, however it is written"
+ },
+ {
+  "n": 543,
+  "what": "listing-message-link: the card's Message Host sits under the Book button, so it never moves it",
+  "edits": [
+   {
+    "file": "src/app/listings/[id]/ListingClient.tsx",
+    "find": "              {/* Book button — requires login */}",
+    "replace": "              <button type=\"button\" onClick={messageHost} className=\"mb-3 w-full py-3 rounded-xl text-sm font-semibold border\">Message Host</button>\n              {/* Book button — requires login */}"
+   }
+  ],
+  "testFile": "e2e/tests/journeys/listing-message-link.spec.ts",
+  "test": "at every width it is under the Book button, on one line, inside the card, with no layout shift, signed out and in",
+  "e2e": true
  }
 ]
