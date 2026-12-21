@@ -6746,5 +6746,20 @@
   "testFile": "e2e/tests/journeys/listing-message-link.spec.ts",
   "test": "at every width it is under the Book button, on one line, inside the card, with no layout shift, signed out and in",
   "e2e": true
+ },
+ {
+  "n": 544,
+  "what": "listing-message-link: with EMAIL_VERIFICATION_REQUIRED on, sign-up from Message Host still lands in the thread (sign-up follows the redirect address)",
+  "edits": [
+   {
+    "file": "src/app/login/page.tsx",
+    "find": "startMove(() => router.replace(redirect ?? (role === 'HOST' ? '/dashboard/host' : '/dashboard/guest')))",
+    "replace": "startMove(() => router.replace(role === 'HOST' ? '/dashboard/host' : '/dashboard/guest'))"
+   }
+  ],
+  "testFile": "e2e/tests/chaos/signup-email-verification.spec.ts",
+  "test": "Message Host, then sign up: the new thread opens, the first message goes, booking waits for the email, the thread is still there after confirming",
+  "e2e": true,
+  "project": "chaos"
  }
 ]
