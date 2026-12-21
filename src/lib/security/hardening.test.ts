@@ -361,6 +361,9 @@ describe('logging in from a link that says where to go next', () => {
   })
 
   it('follows the redirect only to a path on this site', () => {
-    expect(handler('handleLogin')).toContain('isSafeRedirect(redirect) ? redirect :')
+    // (listing-message-link: the address is checked once, by safeRedirectPath, and log-in and sign-up both use it)
+    expect(page).toContain("const redirect     = safeRedirectPath(searchParams.get('redirect'))")
+    expect(handler('handleLogin')).toContain('const dest = redirect ?? (')
+    expect(handler('handleSignup')).toContain('router.replace(redirect ?? (')
   })
 })
