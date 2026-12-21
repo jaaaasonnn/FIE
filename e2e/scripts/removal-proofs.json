@@ -6677,12 +6677,17 @@
  },
  {
   "n": 539,
-  "what": "listing-message-link: a tab or newline in the redirect address is refused (browsers drop them, so /\\t/x reads as //x)",
+  "what": "listing-message-link: a tab or newline in the redirect address is refused (browsers drop them, so /\\t/x reads as //x); both layers out: the control-character check and the same-site check",
   "edits": [
    {
     "file": "src/lib/safeRedirect.ts",
     "find": "if (/[\\\\\\u0000-\\u001F\\u007F]/.test(raw)) return null",
     "replace": "if (/[\\\\]/.test(raw)) return null"
+   },
+   {
+    "file": "src/lib/safeRedirect.ts",
+    "find": "if (url.origin !== HERE) return null",
+    "replace": ""
    }
   ],
   "testFile": "e2e/tests/journeys/listing-message-link.spec.ts",
