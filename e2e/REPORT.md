@@ -1,5 +1,51 @@
 # End-to-end test report
 
+## listing-message-link: "Message Host" in the booking card; sign-up follows the redirect address; AS51 (2026-12-22, branch `listing-message-link` from `main` at `fbbce93`, at `cd97c06`, not merged, not pushed)
+
+Code, tests and proofs `1572679`, `238fd22`, `f37b002`, `cd97c06`. No new words: the only text added is "Message Host", the wording the host section already used.
+
+- **A second "Message Host" in the booking card** (`ListingClient.tsx`), straight under "No charge until booking confirmed" (or "Host must approve your request"), above the payment notice. It and the host section's button share one handler (`messageHost`): signed in, the thread (`/dashboard/guest/messages?hostId=…&listingId=…`); signed out, `/login?redirect=<that address>`. Outlined, not gold, so Book stays the main control. The home's owner sees neither.
+- **Sign-up on `/login` follows `redirect`**, through the same check as log-in and the already-signed-in visit: `safeRedirectPath` (`src/lib/safeRedirect.ts`, imports nothing). Paths on this site only, never `/login`. With no address, or a refused one, sign-up goes to the dashboard as before.
+- **AS51 fixed (open redirect):** the old log-in check let `/login?redirect=/%09/evil.example` and `/%0A/evil.example` send a person to another site after logging in, because browsers drop tabs and newlines and read `//evil.example`. FINDINGS.
+- **With `EMAIL_VERIFICATION_REQUIRED` on**, the person still lands in the thread: the switch refuses only booking, listing a home and starting a payment (`requireVerifiedEmail`), messages are not gated, and sign-up signs the person in at once. They can write before confirming; booking waits for the email. "Confirm my email" then ends on "Continue to FieGH", the home page, not the thread; the thread stays in their inbox. Carrying the address through the email is therefore not needed. `tests/chaos/signup-email-verification.spec.ts` runs it with the switch on (a server started with `node e2e/run.mjs app:start 3201 --email-verification`, new).
+- **The Book button on a phone**: below 768 px the booking card is at the foot of the page, after reviews, so Book was never on the first screen (on the picture test's home at 320 px it starts about 2,130 px down, on `main` and on the branch alike). The new button sits under it, so it cannot move it: every pixel above the card's "No charge" line is the same as `main` in the pictures, and proof 543 (the button put above Book) fails the layout test.
+
+New: `tests/journeys/listing-message-link.spec.ts` (11 tests, 8 @core), `tests/chaos/signup-email-verification.spec.ts`, `src/lib/safeRedirect.test.ts` (6); `src/lib/security/hardening.test.ts` follows the new check. Removal proofs 535-544.
+
+**Firefox did not run**: Playwright 1.64.0's Firefox will not launch on macOS 27.3 (see beta-fixes below). Every other set-up ran.
+
+`e2e/.reports/lml-final/` (`done.txt`), mains power, `caffeinate -dims`, `next dev` off, each suite on its own clean stack (`down`, `rm -rf .next`, `up --build`). The first try of this full set (2026-12-21) broke when the disk filled: Postgres stopped and files went missing from npm and from `node_modules`; its results are kept in `lml-final/broken-run-1/` and count for nothing. After space was freed, npm reinstalled and `npm ci`, the set below ran from the start.
+
+| Check | Result |
+|---|---|
+| Lint, type check | pass (0 errors, 38 warnings, none new) |
+| `npm run test:tz` | **1,834 of 1,834** in each of the six time zones |
+| Proof runner's own test | pass |
+| Money rules | clean before and after |
+| Chromium (3 shards) | **366 passed**, 52 skipped, 0 failed, 0 flaky |
+| Chaos | **22 passed** |
+| WebKit, tablet, iPhone, Android (3 shards) | **579 passed**, 173 skipped, 0 failed, 0 flaky |
+| Contention | **5 passed** (realistic: 100 and 200 booked, 0 busy; stress: 5.0% and 39.0% busy, nothing booked twice) |
+| Removal proofs | **518 of 518 hold** (1-446, 473-544; 535-544 new) |
+| AS19 retries | none |
+
+**Removal proofs 535-544**: 535 the card's button taken out; 536 signed out it goes to the plain inbox; 537 sign-up ignores the address; 538 the page reads the raw address (an outside site, sign-up); 539 the control-character and same-site checks both taken out (log-in with a tab or newline heads for the other site: AS51 itself); 540-542 control characters, backslashes, the log-in page (unit); 543 the button above Book; 544 sign-up ignores the address, with email confirmation required (chaos). Each fails its named test.
+
+**Text fit**: the new layout test puts the card at 320, 360, 390, 430 and 1280 px, signed out and in: the button below Book and the "No charge" line, inside the card, on one line and not cut, at least 44 px tall on phones; the phone fit audit finds nothing. The phone fit spec passed at 320-430 px in Chromium, iPhone and Android as before.
+
+**Layout shift**: 0 at 320, 360, 390 and 430 px, signed out and in. At 1280 px 0 outside the header; the header's known shift (AS37) stays under 0.005. The guard on the bar's pages is 0, as before. **Accessibility**: 0 failures (axe on 47 pages, the listing page with the new button among them, 12 states, and at phone width).
+
+**Page sizes** (summed to the byte, clean build; compared with `main`'s last full set, `messages-start`):
+
+| Page | Phone | Desktop | Code added |
+|---|---|---|---|
+| Listing | 231.965 KB (237,532 bytes) | 223.165 KB (228,521) | +35 bytes (one chunk, 9,242 -> 9,277) |
+| Home, search, checkout, both dashboards, admin | unchanged | unchanged | 0 (the same files as `main` but the commit-hash chunk, the same size) |
+
+Desktop search: **649.683 KB, 665,275 bytes, 325 bytes of room**, unchanged. Largest phone page home 253.588 KB (cap 350). `/login` is not in the guard's list; its change moves the check into a shared file and is not measured.
+
+**Pictures** against a clean build of `main` (`fbbce93`), same Manrope files (md5 `e9921bbd…` both). Stage 4 set: **6 of 72 changed, all the listing page, as intended**: Chromium 320, 390, 430 px and iPhone and Android 320 px 58 px longer (the button, 46 px, and its 12 px margin), the same as `main` down to the "No charge" line and after the card; Chromium 1280 px the same size with 62,556 pixels changed, all inside the card under "No charge" (the button, and the payment notice and the card's edge moved down). Messages **0 of 30**. The desktop home page at 1280 px also differed on the first try (295,714 pixels, the hero's big photo only) and matched on the retry; two more Chromium runs: once matched, once the same again, then matched on the retry. Nothing on the home page changed here: AS52, most likely the test setting its homes' photos behind the kept page's back. FINDINGS.
+
 ## messages-start: "Message Host" and "Message Guest" open the booking's thread (AS49) (2026-12-19, branch `messages-start` from `main` at `539dac3`, at `a1a6cf7`, not merged, not pushed)
 
 Code, tests and proofs `a1a6cf7`. Three links only: the booking page's and checkout's "Message Host" pass `hostId`, `bookingId` and `listingId` to `/dashboard/guest/messages`; the host's "Message Guest" (host bookings) passes `guestId`, `bookingId` and `listingId` to `/dashboard/host/messages`; every value through `encodeURIComponent`. The inbox already opened an empty thread with the message box for those parameters, and the API already let a party to a booking write first, so nothing else changed: not the inbox, the API, the 30-an-hour limit, AS45 or AS46. No new words. New: `tests/journeys/message-from-booking.spec.ts` (@core, four tests) and two empty-thread cases in `tests/layout/messages-thread.spec.ts`; removal proofs 531-534.
