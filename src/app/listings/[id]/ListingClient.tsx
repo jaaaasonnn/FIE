@@ -288,6 +288,13 @@ export function ListingClient({ initial = null }: { initial?: ListingInitial | n
   // Hosts cannot book their own home; they get a link to manage it instead
   const isOwner = !!user && user.id === listing.host.id
 
+  // "Message Host" (in the host's section and in the booking card): the thread with this host about this home,
+  // through log-in (or sign-up) first when signed out
+  const hostThread = `/dashboard/guest/messages?hostId=${encodeURIComponent(listing.host.id)}&listingId=${encodeURIComponent(listing.id)}`
+  function messageHost() {
+    router.push(user ? hostThread : `/login?redirect=${encodeURIComponent(hostThread)}`)
+  }
+
   // ── Price calculations ────────────────────────────────────────────────
   const nightsCount = checkInKey && checkOutKey
     ? Math.max(0, daysBetween(parseDay(checkInKey)!, parseDay(checkOutKey)!))
@@ -603,14 +610,7 @@ export function ListingClient({ initial = null }: { initial?: ListingInitial | n
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    const dest = `/dashboard/guest/messages?hostId=${encodeURIComponent(listing.host.id)}&listingId=${encodeURIComponent(listing.id)}`
-                    if (!user) {
-                      router.push(`/login?redirect=${encodeURIComponent(dest)}`)
-                      return
-                    }
-                    router.push(dest)
-                  }}
+                  onClick={messageHost}
                   className="mt-5 flex items-center justify-center gap-2 w-full py-3 rounded-full text-sm font-semibold transition-all hover:opacity-90"
                   style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-primary)' }}
                 >
@@ -846,6 +846,17 @@ export function ListingClient({ initial = null }: { initial?: ListingInitial | n
               <p className="text-xs text-center" style={{ color: 'var(--color-text-muted)' }}>
                 {listing.instantBook ? 'No charge until booking confirmed' : 'Host must approve your request'}
               </p>
+
+              {/* A question before booking: the same as the host section's button, kept under the Book button so it
+                  never moves it */}
+              <button
+                type="button"
+                onClick={messageHost}
+                className="mt-3 w-full py-3 rounded-xl text-sm font-semibold border transition-all hover:bg-stone-50"
+                style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
+              >
+                Message Host
+              </button>
 
               {/* Trust badge */}
               <div className="mt-4 p-3 rounded-xl flex items-center gap-2"

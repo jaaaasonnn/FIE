@@ -7,14 +7,9 @@ import Link from 'next/link'
 import { Eye, EyeOff, Loader2, Search, Home } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { showToast } from '@/components/ui/Toaster'
+import { safeRedirectPath } from '@/lib/safeRedirect'
 
 type Tab = 'login' | 'signup'
-
-// Internal paths only. "//evil.com" and "/\evil.com" start with "/" but
-// browsers treat them as protocol-relative URLs to another site.
-function isSafeRedirect(path: string): boolean {
-  return path.startsWith('/') && !path.startsWith('//') && !path.startsWith('/\\')
-}
 
 // "Signed in as ...", said once the form has handed the person on. Kept in this tab's sessionStorage for a minute, so
 // it is still said if signing in loads this page again (Next's refresh after signing in does that when log-in was
@@ -36,7 +31,8 @@ function sayIfSignedIn() {
 function LoginContent() {
   const router       = useRouter()
   const searchParams = useSearchParams()
-  const redirect     = searchParams.get('redirect') ?? ''
+  // Where to go after logging in or signing up: a path on this site only, never /login (lib/safeRedirect.ts)
+  const redirect     = safeRedirectPath(searchParams.get('redirect'))
   const { user, loading: authLoading, signIn, signUp } = useAuth()
 
   // Lets links land directly on the signup tab (and pre-pick Host), e.g.
@@ -75,8 +71,7 @@ function LoginContent() {
   useEffect(() => {
     if (authLoading || !user || formBusy.current || moving || sends.current >= 3) return
     sends.current++
-    const back = isSafeRedirect(redirect) && !/^\/login(?:[/?#]|$)/.test(redirect) ? redirect : null
-    router.replace(back ?? (user.role === 'HOST' ? '/dashboard/host' : '/dashboard/guest'))
+    router.replace(redirect ?? (user.role === 'HOST' ? '/dashboard/host' : '/dashboard/guest'))
   }, [authLoading, user, router, redirect, moving])
 
   // Leaving this page (wherever to): say who signed in, if the form here just did it
@@ -96,9 +91,8 @@ function LoginContent() {
     const result = await signIn(loginId, loginPw)
     setLoginBusy(false)
     if (result.error) { formBusy.current = false; setLoginErr(result.error); return }
-    // For sign-in, honour the redirect param so users land back where they came from.
-    // Only follow internal paths to prevent open-redirect.
-    const dest = isSafeRedirect(redirect) ? redirect : (result.user?.role === 'HOST' ? '/dashboard/host' : '/dashboard/guest')
+    // Back to where they came from (a path on this site only), else their dashboard
+    const dest = redirect ?? (result.user?.role === 'HOST' ? '/dashboard/host' : '/dashboard/guest')
     // Said where every page can hear it (the toasts are a status region in the root layout, so it stays on screen
     // across the move to the next page), as this page is left
     const who = result.user?.name || result.user?.email || result.user?.phone
@@ -120,9 +114,10 @@ function LoginContent() {
     const result = await signUp({ name: name.trim(), email: email.trim(), password, role })
     setSignupBusy(false)
     if (result.error) { formBusy.current = false; setSignupErr(result.error); return }
-    // For sign-up, ALWAYS go to the role-based dashboard — never follow the redirect
-    // param, because a new user has no prior destination to return to.
-    startMove(() => router.replace(role === 'HOST' ? '/dashboard/host' : '/dashboard/guest'))
+    // The same as logging in: someone who chose "Message Host" (or Book, a heart, a tab) and then signed up lands
+    // where they were going, else their dashboard. A new account is signed in at once and messaging needs no
+    // confirmed email, so this holds even with EMAIL_VERIFICATION_REQUIRED on.
+    startMove(() => router.replace(redirect ?? (role === 'HOST' ? '/dashboard/host' : '/dashboard/guest')))
     formBusy.current = false
   }
 
